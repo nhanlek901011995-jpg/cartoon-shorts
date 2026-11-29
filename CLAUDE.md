@@ -17,7 +17,7 @@ Before answering any message, modifying files, or running commands in this works
 - **Static Reference Docs (`docs/`)**: Read-only reference guides when needed (no session logs or task logs are required):
   - `docs/GEMINI_SPEECH_EMOTIONAL_DIRECTOR_GUIDE.md` — Gemini TTS emotional/speech formatting rules.
 - **CPU / Cloud Fallback**: When running on a headless/CPU-only environment without a GPU (e.g., Cloud sandbox), use `python scripts/render_master.py ... --no-hw-accel --gl=swiftshader` instead of `--hardware-acceleration=required`.
-- **New Short Entry Rule**: Always start new shorts from `claude-animated-shorts/templates/bridge/` and run `remotion` with `--entry src/entry_<id>.tsx` (do not rely on legacy `src/index.ts` imports).
+- **New Short Entry Rule**: Start new shorts from `claude-animated-shorts/templates/bridge/` and use the latest evolved references in `remotion-app/src/videos/` (`nba-cup`, `snowplow-game`, `masvidal-knee`, `sunglasses-spy`, `christmas-ban`, `wargames`, `fury-usyk`) as the quality standard for characters, lighting, shaders, and rigs; run `remotion` with `--entry src/entry_<id>.tsx` (do not rely on legacy `src/index.ts` imports).
 
 ---
 

@@ -7,8 +7,15 @@ venv/
 projects/
 remotion-app/public/*
 remotion-app/src/videos/*
-!remotion-app/src/videos/bridge/
 !remotion-app/src/videos/_shared/
+!remotion-app/src/videos/bridge/
+!remotion-app/src/videos/fury-usyk/
+!remotion-app/src/videos/wargames/
+!remotion-app/src/videos/christmas-ban/
+!remotion-app/src/videos/sunglasses-spy/
+!remotion-app/src/videos/masvidal-knee/
+!remotion-app/src/videos/snowplow-game/
+!remotion-app/src/videos/nba-cup/
 out/
 dist/
 build/
