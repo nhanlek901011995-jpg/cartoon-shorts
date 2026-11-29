@@ -1,0 +1,34 @@
+# Dependencies & Environments
+node_modules/
+.venv/
+venv/
+
+# Render Outputs, Public Media & Legacy Video Sources
+projects/
+remotion-app/public/*
+remotion-app/src/videos/*
+!remotion-app/src/videos/bridge/
+!remotion-app/src/videos/_shared/
+out/
+dist/
+build/
+renders/
+_tmp/
+.remotion/
+.cache/
+Outputs/
+__pycache__/
+*.pyc
+*.mp4
+*.webm
+*.mov
+*.mkv
+*.avi
+
+# Agent Tooling Metadata
+.agent/
+.agents/
+.claude/
+.cline/
+.codex/
+.gemini/
