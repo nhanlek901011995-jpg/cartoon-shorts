@@ -1,0 +1,41 @@
+# CC BY 3.0 & CC0 Model Attributions — SunglassesSpyShort (Michigan vs. Ohio State)
+
+This project uses the following 3D models:
+
+## CC BY 3.0 (Attribution Required)
+1. Football helmet
+   - Author: Poly by Google
+   - Source: https://poly.pizza/m/8Htf9hrbXkE
+   - License: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+   - Local file: remotion-app/public/sunglasses-spy/models/helmet.glb
+
+2. Movie / film camera on tripod
+   - Author: Franziska Haaf
+   - Source: https://poly.pizza/m/3-paG1j-iYS
+   - License: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+   - Local file: remotion-app/public/sunglasses-spy/models/tv_camera.glb
+
+3. AmericanFootball
+   - Author: Andrew Bernier
+   - Source: https://poly.pizza/m/5HXKbcAh1rK
+   - License: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+   - Local file: remotion-app/public/sunglasses-spy/models/football.glb
+
+4. Laptop
+   - Author: Poly by Google
+   - Source: https://poly.pizza/m/fEYeMIiRNHM
+   - License: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+   - Local file: remotion-app/public/sunglasses-spy/models/laptop.glb
+
+## CC0 (Public Domain — No Attribution Required, Logged for Inventory)
+5. Basket ball and hoop
+   - Author: Armory_3D
+   - Source: https://poly.pizza/m/i3LLacyQP4
+   - License: CC0 1.0
+   - Local file: remotion-app/public/sunglasses-spy/models/basketball_hoop.glb
+
+6. Traffic Cone
+   - Author: Quaternius
+   - Source: https://poly.pizza/m/lAx8JytxGD
+   - License: CC0 1.0
+   - Local file: remotion-app/public/sunglasses-spy/models/cone.glb

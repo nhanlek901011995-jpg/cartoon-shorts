@@ -4,7 +4,9 @@ node_modules/
 venv/
 
 # Render Outputs, Public Media & Legacy Video Sources
-projects/
+projects/*
+!projects/rey-lawn-dart-short/
+!projects/sunglasses-spy-short/
 remotion-app/public/*
 remotion-app/src/videos/*
 !remotion-app/src/videos/_shared/

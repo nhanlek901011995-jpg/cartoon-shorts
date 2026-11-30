@@ -1,0 +1,245 @@
+# Audio Cue Link Map — `sunglasses-spy-short` (`SunglassesSpyShort`)
+
+> All source trims align directly to waveform transient onsets measured in `AUDIO_ASSET_ACQUISITION_REPORT.md` (Rule 13). Every fade duration sum fits strictly inside its trimmed clip duration. All acquired candidates are `USER_APPROVED`.
+
+---
+
+- **Cue ID:** `MUS-001`
+  - **Timeline start and end:** `00:00.00–01:18.16` (`78.16 s`)
+  - **Priority and role:** Primary | Music
+  - **Primary asset ID and relative path:** `AST-001` | `audio_assets/MUS-001_crimson_fly.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED` (*Duck In The Alley* / *Spy Suite* in shortlist)
+  - **Source-file segment:** `0.000–78.160 s` (single continuous master, zero looping)
+  - **Trimmed duration:** `78.160 s`
+  - **Fade in and fade out:** `0.15 s` in / `1.10 s` out (sum `1.25 s <= 78.160 s`)
+  - **Starting level:** `-15.5 dBFS` pre-duck (`-7.5 dB` voice ducking envelope; Golden Silence dip at `MUS-002`)
+  - **Optional processing:** Soft low-shelf `-2 dB` below `90 Hz`; sidechain/envelope ducking under narration
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `AMB-001`
+  - **Timeline start and end:** `00:00.00–00:21.31` (`21.31 s`)
+  - **Priority and role:** Background | Ambience
+  - **Primary asset ID and relative path:** `AST-002` | `audio_assets/AMB-001_stadium_crowd_563439.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `1.000–17.000 s` (`16.00 s`) + `0.80 s` crossfade into `2.500–8.610 s` (`6.11 s`)
+  - **Trimmed duration:** `21.310 s`
+  - **Fade in and fade out:** `0.25 s` in / `0.50 s` out (sum `0.75 s <= 21.310 s`)
+  - **Starting level:** `-20.5 dBFS` pre-duck (`-4.5 dB` under narration)
+  - **Optional processing:** Bandpass `160 Hz–4.8 kHz`
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `SFX-001`
+  - **Timeline start and end:** `00:03.17–00:03.67` (`0.50 s`)
+  - **Priority and role:** High | Hero SFX
+  - **Primary asset ID and relative path:** `AST-006` | `audio_assets/SFX-001_camera_shutter.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `0.040–0.540 s` (transient peak at `0.10 s`)
+  - **Trimmed duration:** `0.500 s`
+  - **Fade in and fade out:** `0.01 s` in / `0.06 s` out (sum `0.07 s <= 0.500 s`)
+  - **Starting level:** Target `-12.5 dBFS` peak, pan `-0.12`
+  - **Optional processing:** None
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `SFX-002`
+  - **Timeline start and end:** `00:05.83–00:06.38` (`0.55 s`)
+  - **Priority and role:** Medium | Support SFX
+  - **Primary asset ID and relative path:** `AST-005` | `audio_assets/SFX-002_whistle_218318.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `0.110–0.660 s` (onset `0.12 s`, peak `0.39 s`)
+  - **Trimmed duration:** `0.550 s`
+  - **Fade in and fade out:** `0.01 s` in / `0.09 s` out (sum `0.10 s <= 0.550 s`)
+  - **Starting level:** Target `-16.5 dBFS` peak, pan `+0.15`
+  - **Optional processing:** `-2.5 dB` notch around `3.5 kHz` if piercing
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `TRN-001`
+  - **Timeline start and end:** `00:08.00–00:09.10` (`1.10 s`)
+  - **Priority and role:** High | Transition
+  - **Primary asset ID and relative path:** `AST-007` | `audio_assets/TRN-001_fast_whoosh_529467.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `0.100–1.200 s` (peak `0.33 s`)
+  - **Trimmed duration:** `1.100 s`
+  - **Fade in and fade out:** `0.04 s` in / `0.22 s` out (sum `0.26 s <= 1.100 s`)
+  - **Starting level:** Target `-16.0 dBFS` peak
+  - **Optional processing:** High-pass `90 Hz`
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `SFX-003`
+  - **Timeline start and end:** `00:17.17–00:17.81` (`0.64 s`)
+  - **Priority and role:** High | Hero SFX
+  - **Primary asset ID and relative path:** `AST-008` | `audio_assets/SFX-003_pad_impact_352711.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `0.060–0.700 s` (transient peak `0.08 s`)
+  - **Trimmed duration:** `0.640 s`
+  - **Fade in and fade out:** `0.01 s` in / `0.10 s` out (sum `0.11 s <= 0.640 s`)
+  - **Starting level:** Target `-12.0 dBFS` peak
+  - **Optional processing:** None
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `SFX-004`
+  - **Timeline start and end:** `00:21.31–00:21.91` (`0.60 s`)
+  - **Priority and role:** Medium | Support SFX
+  - **Primary asset ID and relative path:** `AST-009` | `audio_assets/SFX-004_dossier_slap_432148.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `0.700–1.300 s` (skips `0.70 s` pre-roll silence; peak `0.73 s`)
+  - **Trimmed duration:** `0.600 s`
+  - **Fade in and fade out:** `0.01 s` in / `0.08 s` out (sum `0.09 s <= 0.600 s`)
+  - **Starting level:** Target `-17.5 dBFS` peak
+  - **Optional processing:** None
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `SFX-005`
+  - **Timeline start and end:** `00:29.83–00:30.63` (`0.80 s`)
+  - **Priority and role:** Medium | Support SFX
+  - **Primary asset ID and relative path:** `AST-010` | `audio_assets/SFX-005_ticket_riffle_351981.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `0.660–1.460 s` (skips `0.66 s` pre-roll silence; peak `0.78 s`)
+  - **Trimmed duration:** `0.800 s`
+  - **Fade in and fade out:** `0.02 s` in / `0.12 s` out (sum `0.14 s <= 0.800 s`)
+  - **Starting level:** Target `-17.5 dBFS` peak, pan `-0.10`
+  - **Optional processing:** High-pass `220 Hz`
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `SFX-006`
+  - **Timeline start and end:** `00:33.93–00:34.73` (`0.80 s`)
+  - **Priority and role:** High | Hero SFX
+  - **Primary asset ID and relative path:** `AST-013` | `audio_assets/SFX-006_manifesto_thud_515983.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `0.100–0.900 s` (onset `0.11 s`, peak `0.15 s`)
+  - **Trimmed duration:** `0.800 s`
+  - **Fade in and fade out:** `0.01 s` in / `0.16 s` out (sum `0.17 s <= 0.800 s`)
+  - **Starting level:** Target `-12.0 dBFS` peak, pan `+0.10`
+  - **Optional processing:** High-pass `55 Hz`
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `AMB-002`
+  - **Timeline start and end:** `00:36.52–01:01.60` (`25.08 s`)
+  - **Priority and role:** Background | Ambience
+  - **Primary asset ID and relative path:** `AST-004` | `audio_assets/AMB-002_crowd_murmuring_60721.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `0.150–19.000 s` (`18.85 s`) + `1.00 s` crossfade into `4.000–11.230 s` (`7.23 s`)
+  - **Trimmed duration:** `25.080 s`
+  - **Fade in and fade out:** `0.35 s` in / `0.35 s` out (sum `0.70 s <= 25.080 s`)
+  - **Starting level:** `-18.0 dBFS` (follows `MUS-002` Golden Silence dip at `00:56.50–00:57.20`)
+  - **Optional processing:** Bandpass `160 Hz–4.5 kHz`, gentle `acompressor` (`-22 dB`, `4:1`)
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `SFX-007`
+  - **Timeline start and end:** `00:37.33–00:38.23` (`0.90 s`)
+  - **Priority and role:** High | Hero SFX
+  - **Primary asset ID and relative path:** `AST-011` | `audio_assets/SFX-007_camera_focus_116608.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `16.450–17.350 s` (clean Nikon autofocus motor + lock peak `17.01 s`)
+  - **Trimmed duration:** `0.900 s`
+  - **Fade in and fade out:** `0.02 s` in / `0.14 s` out (sum `0.16 s <= 0.900 s`)
+  - **Starting level:** Target `-12.5 dBFS` peak, pan `+0.15`
+  - **Optional processing:** High-pass `140 Hz`
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `TRN-002`
+  - **Timeline start and end:** `00:44.45–00:45.05` (`0.60 s`)
+  - **Priority and role:** Medium | Transition
+  - **Primary asset ID and relative path:** `AST-012` | `audio_assets/TRN-002_cloth_whip_57280.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `2.450–3.050 s` (single strong whip peak at `2.58 s`)
+  - **Trimmed duration:** `0.600 s`
+  - **Fade in and fade out:** `0.02 s` in / `0.12 s` out (sum `0.14 s <= 0.600 s`)
+  - **Starting level:** Target `-15.5 dBFS` peak, pan `-0.12`
+  - **Optional processing:** High-pass `120 Hz`
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `SFX-008`
+  - **Timeline start and end:** `00:49.17–00:49.77` (`0.60 s`)
+  - **Priority and role:** High | Hero SFX
+  - **Primary asset ID and relative path:** `AST-014` | `audio_assets/SFX-008_poster_pop.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `0.240–0.840 s` (sharp comedic pop peak at `0.29 s`)
+  - **Trimmed duration:** `0.600 s`
+  - **Fade in and fade out:** `0.01 s` in / `0.10 s` out (sum `0.11 s <= 0.600 s`)
+  - **Starting level:** Target `-12.5 dBFS` peak
+  - **Optional processing:** None
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `MUS-002`
+  - **Timeline start and end:** `00:56.50–00:57.20` (`0.70 s`)
+  - **Priority and role:** High | Music Control
+  - **Primary asset ID and relative path:** `NOT_NEEDED` (Rule 16 Golden Silence dip on `MUS-001` & `AMB-002`)
+  - **Backup asset ID and relative path:** `NONE`
+  - **Source-file segment:** `N/A`
+  - **Trimmed duration:** `0.700 s`
+  - **Fade in and fade out:** `0.20 s` duck down at `00:56.50` / `0.18 s` restore at `00:57.02`
+  - **Starting level:** `-34.0 dBFS` floor during dip
+  - **Optional processing:** Zero-crossing smooth volume curve
+  - **Audition status:** `NOT_NEEDED`
+
+- **Cue ID:** `SFX-009`
+  - **Timeline start and end:** `00:58.50–00:59.35` (`0.85 s`)
+  - **Priority and role:** High | Hero SFX
+  - **Primary asset ID and relative path:** `AST-015` | `audio_assets/SFX-009_ref_whistle_234559.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `0.130–0.980 s` (onset `0.15 s`, authoritative peak `0.41 s`)
+  - **Trimmed duration:** `0.850 s`
+  - **Fade in and fade out:** `0.01 s` in / `0.14 s` out (sum `0.15 s <= 0.850 s`)
+  - **Starting level:** Target `-12.0 dBFS` peak
+  - **Optional processing:** Soft peak limiter at `-2 dBTP`
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `AMB-003`
+  - **Timeline start and end:** `01:01.70–01:06.85` (`5.15 s`)
+  - **Priority and role:** Background | Ambience
+  - **Primary asset ID and relative path:** `AST-003` | `audio_assets/AMB-003_gym_basketball_467995.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `0.100–5.250 s` (single continuous clip, zero loop)
+  - **Trimmed duration:** `5.150 s`
+  - **Fade in and fade out:** `0.25 s` in / `0.25 s` out (sum `0.50 s <= 5.150 s`)
+  - **Starting level:** `-15.5 dBFS` pre-duck
+  - **Optional processing:** High-pass `160 Hz`, `acompressor` (`-30 dB`, `8:1`) + `alimiter` (`-14 dB`) to tame isolated `4.89 s` spike
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `SFX-010`
+  - **Timeline start and end:** `01:02.00–01:02.70` (`0.70 s`)
+  - **Priority and role:** Medium | Support SFX
+  - **Primary asset ID and relative path:** `AST-016` | `audio_assets/SFX-010_shoe_squeak_708054.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `1.880–2.580 s` (peak `1.93 s`, crisp sneaker squeak burst)
+  - **Trimmed duration:** `0.700 s`
+  - **Fade in and fade out:** `0.02 s` in / `0.10 s` out (sum `0.12 s <= 0.700 s`)
+  - **Starting level:** Target `-17.5 dBFS` peak, pan `-0.12`
+  - **Optional processing:** Boost `+6 dB` pre-level because raw asset sits at `-14.7 dBTP`
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `SFX-011`
+  - **Timeline start and end:** `01:07.30–01:07.98` (`0.68 s`)
+  - **Priority and role:** High | Hero SFX
+  - **Primary asset ID and relative path:** `AST-017` | `audio_assets/SFX-011a_walkie_beep_732209.mp3`
+  - **Backup asset ID and relative path:** `AST-018` | `audio_assets/SFX-011b_radio_squelch_524205.mp3` (`0.000–0.550 s`)
+  - **Source-file segment:** `0.080–0.760 s` (onset `0.09 s`, beep peak `0.23 s`)
+  - **Trimmed duration:** `0.680 s`
+  - **Fade in and fade out:** `0.01 s` in / `0.08 s` out (sum `0.09 s <= 0.680 s`)
+  - **Starting level:** Target `-12.5 dBFS` peak
+  - **Optional processing:** None
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `AMB-004`
+  - **Timeline start and end:** `01:10.53–01:18.16` (`7.63 s`)
+  - **Priority and role:** Background | Ambience
+  - **Primary asset ID and relative path:** `AST-002` | `audio_assets/AMB-001_stadium_crowd_563439.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `1.000–8.630 s`
+  - **Trimmed duration:** `7.630 s`
+  - **Fade in and fade out:** `0.40 s` in / `1.10 s` out (sum `1.50 s <= 7.630 s`)
+  - **Starting level:** `-20.5 dBFS` pre-duck
+  - **Optional processing:** Bandpass `160 Hz–4.8 kHz`
+  - **Audition status:** `USER_APPROVED`
+
+- **Cue ID:** `ACC-001`
+  - **Timeline start and end:** `01:14.17–01:15.07` (`0.90 s`)
+  - **Priority and role:** Medium | Accent
+  - **Primary asset ID and relative path:** `AST-019` | `audio_assets/ACC-001_wink_chime_487898.mp3`
+  - **Backup asset ID and relative path:** `NONE ACQUIRED`
+  - **Source-file segment:** `0.040–0.940 s` (onset `0.05 s`, chime peak `0.11 s`)
+  - **Trimmed duration:** `0.900 s`
+  - **Fade in and fade out:** `0.01 s` in / `0.20 s` out (sum `0.21 s <= 0.900 s`)
+  - **Starting level:** Target `-16.5 dBFS` peak, pan `+0.08`
+  - **Optional processing:** None
+  - **Audition status:** `USER_APPROVED`

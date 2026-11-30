@@ -1,0 +1,114 @@
+[
+ {
+  "line": 1,
+  "start": 0.0,
+  "end": 8.16,
+  "text": "Two rival universities hated each other so much that an assistant disguised himself like a cartoon spy just to steal the other team's hand signals.",
+  "f0": 0,
+  "f1": 245
+ },
+ {
+  "line": 2,
+  "start": 8.32,
+  "end": 15.8,
+  "text": "Every late November, Michigan and Ohio State collide in a rivalry over one hundred twenty years old simply called The Game.",
+  "f0": 250,
+  "f1": 474
+ },
+ {
+  "line": 3,
+  "start": 15.8,
+  "end": 21.31,
+  "text": "One hundred ten thousand fans pack The Big House in a wall of red and blue, with a twelve-team playoff ticket on the line.",
+  "f0": 474,
+  "f1": 639
+ },
+ {
+  "line": 4,
+  "start": 21.31,
+  "end": 26.42,
+  "text": "To crack the code, Michigan staffer Connor Stalions built the funniest spy ring in American sports.",
+  "f0": 639,
+  "f1": 793
+ },
+ {
+  "line": 5,
+  "start": 26.42,
+  "end": 33.2,
+  "text": "He bought tickets to over thirty rival games, planted scouts in the opponent's section, and filmed every coaching hand signal on smartphones.",
+  "f0": 793,
+  "f1": 996
+ },
+ {
+  "line": 6,
+  "start": 33.2,
+  "end": 36.52,
+  "text": "He even wrote a six-hundred-page manifesto mapping out his grand plan.",
+  "f0": 996,
+  "f1": 1096
+ },
+ {
+  "line": 7,
+  "start": 36.52,
+  "end": 44.45,
+  "text": "Then TV cameras caught the ultimate disguise: a mysterious guy in dark sunglasses, a goatee, and rival gear standing right on another team's sideline.",
+  "f0": 1096,
+  "f1": 1333
+ },
+ {
+  "line": 8,
+  "start": 44.45,
+  "end": 45.9,
+  "text": "Paranoia instantly swept college football.",
+  "f0": 1333,
+  "f1": 1377
+ },
+ {
+  "line": 9,
+  "start": 45.9,
+  "end": 53.65,
+  "text": "Coaches hid behind giant sideline tarps and flashed absurd poster boards—giant slices of pizza, cartoon Pikachus, random memes—just to confuse any spy's camera.",
+  "f0": 1377,
+  "f1": 1609
+ },
+ {
+  "line": 10,
+  "start": 53.65,
+  "end": 57.09,
+  "text": "Luckily for the spies, reading signs live during a game was technically legal.",
+  "f0": 1609,
+  "f1": 1713
+ },
+ {
+  "line": 11,
+  "start": 57.09,
+  "end": 61.6,
+  "text": "Unluckily for Michigan, sending a disguised camera crew to thirty stadiums definitely wasn't.",
+  "f0": 1713,
+  "f1": 1848
+ },
+ {
+  "line": 12,
+  "start": 61.6,
+  "end": 67.24,
+  "text": "Think of sideline play-calling like playing rock-paper-scissors across a roaring gym, except someone in the stands is filming your hands in slow motion.",
+  "f0": 1848,
+  "f1": 2017
+ },
+ {
+  "line": 13,
+  "start": 67.28,
+  "end": 70.5,
+  "text": "The scandal finally forced the NCAA to put radios inside quarterbacks' helmets.",
+  "f0": 2018,
+  "f1": 2115
+ },
+ {
+  "line": 14,
+  "start": 70.53,
+  "end": 76.96,
+  "text": "Yet every November inside The Big House, coaches still wave giant pizza signs—because in The Game, nobody trusts a pair of sunglasses.",
+  "f0": 2116,
+  "f1": 2309
+ }
+]
