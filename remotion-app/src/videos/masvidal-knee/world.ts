@@ -20,12 +20,16 @@ export const loadKit = async (): Promise<Kit> => {
       return undefined;
     }
   };
-  const [tvCamera, laptop, cone] = await Promise.all([
+  const [tvCamera, laptop, cone, punchingBag, practiceDummy, dumbbell, stool] = await Promise.all([
     load("masvidal-knee/models/tv_camera.glb"),
     load("masvidal-knee/models/laptop.glb"),
     load("masvidal-knee/models/cone.glb"),
+    load("masvidal-knee/models/punching_bag.glb"),
+    load("masvidal-knee/models/practice_dummy.glb"),
+    load("masvidal-knee/models/dumbbell.glb"),
+    load("masvidal-knee/models/stool.glb"),
   ]);
-  return { tvCamera, laptop, cone };
+  return { tvCamera, laptop, cone, punchingBag, practiceDummy, dumbbell, stool };
 };
 
 const discTex = () =>

@@ -21,7 +21,7 @@ export type Outfit = {
   beard?: string; build?: Build;
   shirtless?: boolean; trunks?: string; trunksTrim?: string; gloves?: string; slippers?: string; belly?: number; bowtie?: boolean;
   sunglasses?: boolean; sunglassesDrop?: number; stripes?: boolean; headset?: boolean; jerseyNum?: string; lanyard?: boolean;
-  collar?: string; hairTufts?: string; plaid?: string; capPanel?: string;
+  collar?: string; hairTufts?: string; plaid?: string; capPanel?: string; ringGirl?: boolean;
 };
 type P2 = [number, number];
 
@@ -526,6 +526,31 @@ const BONNET = "#e9cf8f", BONNET_BRIM = "#d6b46a";
 const RAIN = "#d9b23f", RAIN_D = "#a9822a";
 /** parts of a hat that sit behind the head (bonnet, the wide back brim of the rain hat) */
 const hatBehind = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: number, thick: number, ow: number, side: boolean) => {
+  if (o.hat === "longHair") {
+    const W = 2 * H.a, HH = 2 * H.b, u = W / 100;
+    const hcol = o.hair ?? "#f0be49";
+    const backPts: P2[] = [];
+    for (let i = 0; i <= 18; i++) {
+      const a = Math.PI + (Math.PI * i) / 18;
+      backPts.push([cx + (H.a * 1.12) * Math.cos(a), hc + (H.b * 1.04) * Math.sin(a)]);
+    }
+    backPts.push(
+      [cx + H.a * 1.24, hc + 0.36 * HH],
+      [cx + H.a * 1.18, hc + 0.68 * HH],
+      [cx + H.a * 0.92, hc + 0.78 * HH],
+      [cx + 18 * u, hc + 0.72 * HH],
+      [cx, hc + 0.78 * HH],
+      [cx - 18 * u, hc + 0.72 * HH],
+      [cx - H.a * 0.92, hc + 0.78 * HH],
+      [cx - H.a * 1.18, hc + 0.68 * HH],
+      [cx - H.a * 1.24, hc + 0.36 * HH],
+    );
+    p.shadedFill(backPts, hcol, mul(hcol, SH_FELT), light, H.a * 1.22, 0.35);
+    p.inkRing(backPts, ow * 0.9, thick);
+    p.stroke([[cx - H.a * 0.88, hc + 0.18 * HH], [cx - H.a * 0.98, hc + 0.58 * HH]], 1.8 * u, shade(hcol, 1.12));
+    p.stroke([[cx + H.a * 0.88, hc + 0.18 * HH], [cx + H.a * 0.98, hc + 0.58 * HH]], 1.8 * u, shade(hcol, 1.12));
+    return;
+  }
   if (o.hat === "souwester") {
     const W = 2 * H.a, u = W / 100;
     const bb = ellPts(cx - (side ? 10 : 0) * u, hc - 0.38 * 2 * H.b, 0.66 * W, 0.13 * 2 * H.b, 0, 360, 0, 56);
@@ -618,6 +643,25 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
         p.ell(px, py, 30 * u, 0.042 * HH, shade(col, 0.8), ow * 0.85, 0, 180, deg);
       }
     }
+  } else if (o.hat === "longHair") {
+    const cut = crown + 0.27 * HH;
+    const keep = (_x: number, y: number) => y < cut;
+    const n = hp.length, startIdx = Math.max(0, hp.findIndex(([x, y], i) => keep(x, y) && !keep(hp[(i + n - 1) % n][0], hp[(i + n - 1) % n][1])));
+    const arc = [...hp.slice(startIdx), ...hp.slice(0, startIdx)].filter(([x, y]) => keep(x, y))
+      .map(([x, y]) => [cx + (x - cx) * 1.05, hc + (y - hc) * 1.05] as P2);
+    if (arc.length < 3) return;
+    // Soft side-swept bangs parting gracefully without covering eyes
+    const [x0, y0] = arc[arc.length - 1], [x1, y1] = arc[0];
+    const partX = cx - 10 * u;
+    arc.push(
+      [x0 * 0.6 + partX * 0.4, y0 + 5 * u],
+      [partX, cut - 12 * u],
+      [x1 * 0.6 + partX * 0.4, y1 + 4 * u],
+    );
+    const col = o.hair ?? "#f0be49";
+    p.shadedFill(arc, col, mul(col, SH_FELT), light, H.a, 0.35);
+    p.poly(arc, null, ow);
+    p.stroke([[cx - 18 * u, crown + 11 * u], [cx + 20 * u, crown + 13 * u]], 2.2 * u, "rgba(255,255,255,0.42)");
   } else if (o.hat === "souwester") {
     // rain hat: tall soft dome over a wide brim that is thin at the sides and deepest at the front
     const y0 = hc - 0.38 * HH;
@@ -706,8 +750,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const torsoBot = mode === "sit" || pose === "crossleg" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u;
-  const legCol = o.shirtless ? mul(skin, [0.92, 0.85, 0.84]) : mix(o.pants, INK, 0.55);
-  const armCol = o.shirtless ? mul(skin, [0.92, 0.85, 0.84]) : mix(o.jacket, INK, 0.5);
+  const legCol = (o.shirtless || o.ringGirl) ? mul(skin, [0.94, 0.88, 0.87]) : mix(o.pants, INK, 0.55);
+  const armCol = (o.shirtless || o.ringGirl) ? mul(skin, [0.94, 0.88, 0.87]) : mix(o.jacket, INK, 0.5);
   const footCol = o.slippers ?? o.boots;
   const legW = 5.8 * u, footW = o.slippers ? 6.0 * u : 7.5 * u;
   const drawFoot = (a: P2, b: P2, side: number) => {
@@ -889,8 +933,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     // Wide wrapping double-leg hug reaching horizontally forward around the opponent's legs
     const SBack = sh(dir);
     const SFront = sh(-dir);
-    arms.push({ pts: [SBack, [SBack[0] + dir * 72 * u, SBack[1] + 0.10 * HH], [SBack[0] + dir * 142 * u, SBack[1] + 0.18 * HH]], front: false });
-    arms.push({ pts: [SFront, [SFront[0] + dir * 68 * u, SFront[1] + 0.24 * HH], [SFront[0] + dir * 138 * u, SFront[1] + 0.26 * HH]], front: true });
+    arms.push({ pts: [SBack, [tcx + dir * 56 * u, SBack[1] + 0.20 * HH], [tcx + dir * 74 * u, SBack[1] + 0.34 * HH]], front: false });
+    arms.push({ pts: [SFront, [SFront[0] + dir * 48 * u, SFront[1] + 0.26 * HH], [SFront[0] + dir * 90 * u, SFront[1] + 0.36 * HH]], front: true });
   } else if (pose === "mummy") {
     for (const side of [-1, 1]) {
       const S = sh(side);
@@ -915,7 +959,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     for (const side of [-1, 1]) {
       const S = sh(side);
       const up = (side < 0 ? wA : wB) * 0.25 * HH;
-      arms.push({ pts: [S, [tcx + side * (1.18 * T.a + 16 * u), S[1] - 0.15 * HH + up * 0.5], [tcx + side * (1.28 * T.a + 26 * u), crown + 0.04 * HH + up]], front: true });
+      arms.push({ pts: [S, [tcx + side * (1.08 * T.a + 12 * u), S[1] - 0.15 * HH + up * 0.5], [tcx + side * (1.12 * T.a + 14 * u), crown + 0.04 * HH + up]], front: true });
     }
   } else if (pose === "hold_sign") {
     for (const side of [-1, 1]) {
@@ -974,6 +1018,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.ell(cx2 + 2 * u, cy2 - 9 * u, 5.5 * u, 4.2 * u, "#4a3220", 2 * u);
   }
   for (const a of arms) if (!a.front) drawArm(a);
+  const F = resolveFace(expr, lid);
+  const Ah = A + headTilt + F.bounceDeg, [cpx, cpy] = rotAbout([300, chin], rad(A), [300, hipY]);
+  if (o.hat === "longHair") {
+    const prevRot = p.rot;
+    p.rot = Ah || F.bounceY ? [rad(Ah), 300, chin, cpx - 300, cpy - chin - F.bounceY * u] : null;
+    hatBehind(p, o, H, 300, hc, light, thick, ow, false);
+    p.rot = prevRot;
+  }
   // torso / dress: shaded fill -> clothing clipped to it -> thick-thin ink ring
   if (dress) {
     const D: Blob = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - 0.35 * HH) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0.03 * facing, rot: 0, noise: 0.006, seed: seed + 9 };
@@ -985,10 +1037,27 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.gradFill(sp, o.jacket, mul(o.jacket, SH_CLOTH), light);
     p.inkRing(sp, ow * 0.9, thick);
   } else {
-    const torsoBase = o.shirtless ? skin : o.jacket;
-    const torsoShade = o.shirtless ? mul(skin, SH_SKIN) : mul(o.jacket, SH_CLOTH);
+    const torsoBase = (o.shirtless || o.ringGirl) ? skin : o.jacket;
+    const torsoShade = (o.shirtless || o.ringGirl) ? mul(skin, SH_SKIN) : mul(o.jacket, SH_CLOTH);
     p.gradFill(tp, torsoBase, torsoShade, light);
     p.clip(tp, () => {
+      if (o.ringGirl) {
+        const cropTop = chin + 0.08 * HH;
+        const cropBot = torsoBot - 0.56 * HH;
+        // Shoulder straps
+        for (const s of [-1, 1]) {
+          p.band([[tcx + s * 0.36 * T.a, chin - 0.06 * HH], [tcx + s * 0.32 * T.a, cropTop + 0.06 * HH]], "#181b24", 8 * u, 0);
+        }
+        // Sleek black athletic crop-top with crisp red & white UFC trim
+        p.poly([[tcx - 1.4 * T.a, cropTop], [tcx + 1.4 * T.a, cropTop], [tcx + 1.4 * T.a, cropBot], [tcx - 1.4 * T.a, cropBot]], "#181b24", 0);
+        p.band([[tcx - 1.4 * T.a, cropBot - 0.04 * HH], [tcx + 1.4 * T.a, cropBot - 0.04 * HH]], "#dc2626", 0.065 * HH, 0);
+        p.band([[tcx - 1.4 * T.a, cropBot - 0.01 * HH], [tcx + 1.4 * T.a, cropBot - 0.01 * HH]], WHITE, 0.025 * HH, 0);
+        // Matching black athletic shorts with red/white waistband
+        const shortTop = torsoBot - 0.31 * HH;
+        p.poly([[tcx - 1.4 * T.a, shortTop], [tcx + 1.4 * T.a, shortTop], [tcx + 1.4 * T.a, torsoBot + 0.2 * HH], [tcx - 1.4 * T.a, torsoBot + 0.2 * HH]], "#181b24", 0);
+        p.band([[tcx - 1.4 * T.a, shortTop + 0.03 * HH], [tcx + 1.4 * T.a, shortTop + 0.03 * HH]], "#dc2626", 0.07 * HH, 0);
+        p.band([[tcx - 1.4 * T.a, shortTop + 0.065 * HH], [tcx + 1.4 * T.a, shortTop + 0.065 * HH]], WHITE, 0.025 * HH, 0);
+      }
       if (o.trunks) {
         const yTop = torsoBot - 0.44 * HH;
         p.poly([[tcx - 1.4 * T.a, yTop], [tcx + 1.4 * T.a, yTop], [tcx + 1.4 * T.a, torsoBot + 0.2 * HH], [tcx - 1.4 * T.a, torsoBot + 0.2 * HH]], o.trunks, 0);
@@ -1042,7 +1111,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.poly([[lx - 8 * u, ly - 10 * u], [lx + 8 * u, ly - 10 * u], [lx + 8 * u, ly + 10 * u], [lx - 8 * u, ly + 10 * u]], "#ffffff", 2 * u);
         p.poly([[lx - 6 * u, ly - 8 * u], [lx + 6 * u, ly - 8 * u], [lx + 6 * u, ly - 2 * u], [lx - 6 * u, ly - 2 * u]], "#c82832", 0);
       }
-      if (!o.shirtless && !o.stripes && !o.jerseyNum) {
+      if (!o.shirtless && !o.ringGirl && !o.stripes && !o.jerseyNum) {
         for (let i = 0; i < 4; i++) {
           const y = chin + 0.12 * HH + i * 0.2 * HH;
           if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
@@ -1094,10 +1163,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.dot(hx, hy, 5.5 * u);
   }
   // ---- head: rotates with the body, plus its own tilt + expression-transition bounce about the chin ----
-  const F = resolveFace(expr, lid);
-  const Ah = A + headTilt + F.bounceDeg, [cpx, cpy] = rotAbout([300, chin], rad(A), [300, hipY]);
   p.rot = Ah || F.bounceY ? [rad(Ah), 300, chin, cpx - 300, cpy - chin - F.bounceY * u] : null;
-  hatBehind(p, o, H, 300, hc, light, thick, ow, false);
+  if (o.hat !== "longHair") hatBehind(p, o, H, 300, hc, light, thick, ow, false);
   const hp = blobPts(300, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);

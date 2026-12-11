@@ -127,38 +127,54 @@ export const clearedTurfTex = () =>
 
 // ---------------- Bundled-Up Winter Stadium Crowd ----------------
 export const winterCrowdBowlTex = () =>
-  ctex("schaefer_winter_crowd_v1", 512, 256, (g, w, h) => {
-    g.fillStyle = "#485468";
+  ctex("schaefer_winter_crowd_v2", 1024, 512, (g, w, h) => {
+    g.fillStyle = "#3c465a";
     g.fillRect(0, 0, w, h);
     const r = rng(8212);
-    const coats = ["#8b2e34", "#2f4b78", "#506478", "#b48a42", "#68707d", "#3c5e4e", "#9ca4b2"];
-    const beanies = ["#c8383f", "#1d3868", "#e0ab38", "#e5eaf2", "#3a4354"];
-    const rows = 8;
-    const cols = 22;
+    const coats = ["#8b2e34", "#244374", "#465a70", "#b48a42", "#5d6574", "#325648", "#8f98a8", "#6d2932"];
+    const beanies = ["#c8383f", "#1d3868", "#e0ab38", "#e5eaf2", "#3a4354", "#d97706"];
+    const rows = 10;
+    const cols = 38;
     for (let row = 0; row < rows; row++) {
-      const yBase = (row + 0.5) * (h / rows);
-      g.fillStyle = "rgba(220,230,245,0.22)";
+      const yBase = (row + 0.52) * (h / rows);
+      // Bleacher riser shadow + snow-dusted step edge
+      g.fillStyle = "rgba(18,22,32,0.42)";
+      g.fillRect(0, yBase + 11, w, 5);
+      g.fillStyle = "rgba(225,235,248,0.28)";
       g.fillRect(0, yBase + 9, w, 3);
       for (let col = 0; col < cols; col++) {
+        if (col % 13 === 6) continue;
         const x = (col + 0.5 + (row % 2) * 0.35 + (r() - 0.5) * 0.25) * (w / cols);
-        const y = yBase + (r() - 0.5) * 3;
+        const y = yBase + (r() - 0.5) * 4;
+        // Parka / winter coat
         g.fillStyle = coats[Math.floor(r() * coats.length)];
         g.beginPath();
-        g.roundRect(x - 8, y - 4, 16, 15, 5);
+        g.roundRect(x - 9, y - 4, 18, 18, 6);
         g.fill();
+        // Snow dusting on shoulders
+        g.fillStyle = "rgba(235,242,252,0.42)";
+        g.fillRect(x - 7, y - 4, 14, 2.5);
+        // Scarf
+        g.fillStyle = beanies[Math.floor(r() * beanies.length)];
+        g.fillRect(x - 5, y - 3, 10, 3);
+        // Face
         g.fillStyle = "#e8e4ec";
         g.beginPath();
-        g.arc(x, y - 6, 5.2, 0, Math.PI * 2);
+        g.arc(x, y - 8, 5.5, 0, Math.PI * 2);
         g.fill();
-        // Knit winter beanie
-        g.fillStyle = beanies[Math.floor(r() * beanies.length)];
+        // Knit winter beanie + pom
+        const bCol = beanies[Math.floor(r() * beanies.length)];
+        g.fillStyle = bCol;
         g.beginPath();
-        g.arc(x, y - 8, 5.4, Math.PI, 0);
+        g.arc(x, y - 10, 5.8, Math.PI, 0);
+        g.fill();
+        g.beginPath();
+        g.arc(x, y - 16, 2.0, 0, Math.PI * 2);
         g.fill();
       }
     }
     // Atmospheric winter depth veil
-    g.fillStyle = "rgba(208, 222, 240, 0.26)";
+    g.fillStyle = "rgba(208, 222, 240, 0.22)";
     g.fillRect(0, 0, w, h);
   });
 
@@ -359,4 +375,46 @@ export const golfSnowTex = () =>
       g.ellipse(r() * w, r() * h, 18 + r() * 50, 8 + r() * 18, 0, 0, Math.PI * 2);
       g.fill();
     }
+  });
+
+export const footballLeatherTex = () =>
+  ctex("nfl_leather_football_v1", 1024, 512, (g, w, h) => {
+    // Rich burnt-sienna cowhide base gradient
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, "#7c3b1c");
+    gr.addColorStop(0.5, "#682e14");
+    gr.addColorStop(1, "#4e210d");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, w, h);
+
+    // Deterministic pigskin pebble grain dots
+    let seed = 198201;
+    const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < 6500; i++) {
+      const x = rand() * w, y = rand() * h;
+      const r = 1.0 + rand() * 1.8;
+      g.fillStyle = rand() > 0.5 ? "rgba(255,205,160,0.09)" : "rgba(24,8,2,0.16)";
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    // 4 longitudinal stitched panel seams
+    g.strokeStyle = "rgba(32,12,4,0.65)";
+    g.lineWidth = 4;
+    for (let i = 0; i < 4; i++) {
+      const sy = Math.round((i + 0.5) * (h / 4));
+      g.beginPath(); g.moveTo(0, sy); g.lineTo(w, sy); g.stroke();
+    }
+
+    // Crisp white NFL tip stripes wrapping around both pointed ends (V near poles)
+    g.fillStyle = "#f4f6fa";
+    g.fillRect(0, Math.round(h * 0.21), w, Math.round(h * 0.055));
+    g.fillRect(0, Math.round(h * 0.735), w, Math.round(h * 0.055));
+
+    // Subtle vintage Wilson gold stamp on side panel
+    g.fillStyle = "rgba(232,196,110,0.62)";
+    g.font = "bold 28px Georgia, serif";
+    g.textAlign = "center";
+    g.fillText("NFL 1982", w * 0.5, h * 0.64);
   });

@@ -15,6 +15,7 @@ import { SuperBowlShort, SUPERBOWL_FRAMES } from "./videos/superbowl/SuperBowlSh
 import { RoyalRumbleShort, ROYAL_RUMBLE_FRAMES } from "./videos/royal-rumble/RoyalRumbleShort";
 import { AustinBeerTruckShort, AUSTIN_BEER_TRUCK_FRAMES } from "./videos/austin-beer-truck/AustinBeerTruckShort";
 import { WarGamesShort, WARGAMES_FRAMES } from "./videos/wargames/WarGamesShort";
+import { ThemistoclesShort, THEMISTOCLES_FRAMES } from "./videos/themistocles/ThemistoclesShort";
 import { BastogneShort, BASTOGNE_FRAMES } from "./videos/bastogne/Bastogne";
 import { Ussr1991Short, USSR_1991_FRAMES } from "./videos/ussr-1991/Ussr1991";
 import { SantaSuitShort, SANTA_SUIT_FRAMES } from "./videos/santa-suit/SantaSuitShort";
@@ -24,6 +25,7 @@ import { SunglassesSpyShort, SUNGLASSES_SPY_FRAMES } from "./videos/sunglasses-s
 import { MasvidalKneeShort, MASVIDAL_KNEE_FRAMES } from "./videos/masvidal-knee/MasvidalKneeShort";
 import { SnowplowGameShort, SNOWPLOW_GAME_FRAMES } from "./videos/snowplow-game/SnowplowGameShort";
 import { NbaCupShort, NBA_CUP_FRAMES } from "./videos/nba-cup/NbaCupShort";
+import { BenavidezScaleShort, BENAVIDEZ_SCALE_FRAMES } from "./videos/benavidez-scale/BenavidezScaleShort";
 import { CastSheet } from "./videos/cast/CastSheet";
 import { CharTest, CHAR_FRAMES } from "./videos/cast/CharTest";
 
@@ -142,6 +144,14 @@ export const Root: React.FC = () => (
       height={1920}
     />
     <Composition
+      id="ThemistoclesShort"
+      component={ThemistoclesShort}
+      durationInFrames={THEMISTOCLES_FRAMES}
+      fps={30}
+      width={1080}
+      height={1920}
+    />
+    <Composition
       id="FuryUsykShort"
       component={FuryUsykShort}
       durationInFrames={FURY_USYK_FRAMES}
@@ -217,6 +227,14 @@ export const Root: React.FC = () => (
       id="NbaCupShort"
       component={NbaCupShort}
       durationInFrames={NBA_CUP_FRAMES}
+      fps={30}
+      width={1080}
+      height={1920}
+    />
+    <Composition
+      id="BenavidezScaleShort"
+      component={BenavidezScaleShort}
+      durationInFrames={BENAVIDEZ_SCALE_FRAMES}
       fps={30}
       width={1080}
       height={1920}

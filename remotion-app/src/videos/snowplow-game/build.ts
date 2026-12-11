@@ -17,6 +17,7 @@ import {
   noTractorsSignTex,
   golfSnowTex,
   rep,
+  footballLeatherTex,
 } from "./paint";
 import { twoTone } from "./shade";
 import { NOINK } from "./ink";
@@ -123,11 +124,18 @@ function fitGlb(src: THREE.Object3D, targetH: number, centerY: boolean): THREE.G
   return wrap;
 }
 
+export type CrowdSpec = { x: number; y: number; z: number; phase: number; amp: number; sc: number };
+
 export type StadiumRig = {
   tractorGroup: THREE.Group;
   brushCyl: THREE.Group;
   wheels: THREE.Mesh[];
   tractorSpray: THREE.Group;
+  driverSeatMount: THREE.Group;
+  driverLegs3D: THREE.Group;
+  driverArms3D: THREE.Group;
+  tractorSeatAnchor: THREE.Vector3;
+  tractorSteeringAnchor: THREE.Vector3;
   clearedArc: THREE.Mesh;
   sbScreen0: THREE.Mesh;
   sbScreen3: THREE.Mesh;
@@ -141,6 +149,10 @@ export type StadiumRig = {
   snowPoints: THREE.Points;
   updateSnow: (t: number) => void;
   crowdFlashes: THREE.Sprite[];
+  crowdHeads: THREE.InstancedMesh;
+  crowdBodies: THREE.InstancedMesh;
+  crowdBeanies: THREE.InstancedMesh;
+  crowdSpecs: CrowdSpec[];
   dustUpdates: ((t: number) => void)[];
 };
 
@@ -186,7 +198,7 @@ function makeClearedArcRibbon(parent: THREE.Object3D): THREE.Mesh {
   return mesh;
 }
 
-function makeSnowplowTractor(parent: THREE.Object3D) {
+function makeSnowplowTractor(parent: THREE.Object3D, kit: Kit = {}) {
   const g = new THREE.Group();
   const jdGreen = lam("jdGreen", () => ({ color: "#349e3e" }));
   const jdYellow = lam("jdYellow", () => ({ color: "#f5c82e" }));
@@ -195,92 +207,125 @@ function makeSnowplowTractor(parent: THREE.Object3D) {
   const rubberMat = new THREE.MeshPhongMaterial({ color: "#171920", shininess: 24, specular: "#363b48" });
   const seatMat = new THREE.MeshStandardMaterial({ color: "#6e4226", roughness: 0.65, metalness: 0.05 });
 
-  // Chassis + rear fenders
-  const chassis = new THREE.Mesh(boxGeo(V(-0.46, 0.24, -0.78), V(0.46, 0.50, 0.72), 0, true), jdGreen);
-  chassis.castShadow = chassis.receiveShadow = true;
-  g.add(chassis);
-
-  // Hood (front +Z)
-  const hood = new THREE.Mesh(boxGeo(V(-0.34, 0.50, 0.08), V(0.34, 0.94, 0.82), 0, true), jdGreen);
-  hood.castShadow = hood.receiveShadow = true;
-  g.add(hood);
-
-  // Yellow John Deere side stripes + front grille
-  const stripeL = new THREE.Mesh(boxGeo(V(-0.355, 0.74, 0.12), V(-0.335, 0.84, 0.80), 0, true), jdYellow);
-  const stripeR = new THREE.Mesh(boxGeo(V(0.335, 0.74, 0.12), V(0.355, 0.84, 0.80), 0, true), jdYellow);
-  const grille = new THREE.Mesh(boxGeo(V(-0.28, 0.54, 0.80), V(0.28, 0.90, 0.85), 0, true), jdYellow);
-  g.add(stripeL, stripeR, grille);
-
-  // Twin HDR glowing headlights (NOINK)
-  const lampMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.1, 1.4) });
-  for (const sx of [-0.22, 0.22]) {
-    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.06, 12), lampMat);
-    lamp.rotation.x = Math.PI / 2;
-    lamp.position.set(sx, 0.76, 0.86);
-    lamp.layers.set(NOINK);
-    g.add(lamp);
-  }
-
-  // Exhaust stack
-  const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.55, 10), darkMetal);
-  stack.position.set(-0.24, 1.15, 0.56);
-  stack.castShadow = true;
-  g.add(stack);
-
-  // Saddle-brown seat + steering wheel
-  const seatBase = new THREE.Mesh(boxGeo(V(-0.26, 0.52, -0.52), V(0.26, 0.64, -0.14), 0, true), seatMat);
-  const seatBack = new THREE.Mesh(boxGeo(V(-0.26, 0.64, -0.56), V(0.26, 0.92, -0.44), 0, true), seatMat);
-  seatBase.castShadow = seatBack.castShadow = true;
-  g.add(seatBase, seatBack);
-
-  const steerCol = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.45, 8), darkMetal);
-  steerCol.position.set(0, 0.82, 0.05);
-  steerCol.rotation.x = -0.45;
-  const steerRim = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.026, 8, 18), darkMetal);
-  steerRim.position.set(0, 1.0, -0.05);
-  steerRim.rotation.x = Math.PI / 2 - 0.45;
-  g.add(steerCol, steerRim);
-
-  // 4 Wheels (chunky tires + yellow rims)
   const wheels: THREE.Mesh[] = [];
-  const wheelSpecs: [number, number, number, number, number][] = [
-    [-0.50, 0.36, -0.46, 0.36, 0.24],
-    [0.50, 0.36, -0.46, 0.36, 0.24],
-    [-0.44, 0.25, 0.52, 0.25, 0.18],
-    [0.44, 0.25, 0.52, 0.25, 0.18],
-  ];
-  for (const [wx, wy, wz, r, w] of wheelSpecs) {
-    const tire = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 16), rubberMat);
-    tire.rotation.z = Math.PI / 2;
-    tire.position.set(wx, wy, wz);
-    tire.castShadow = tire.receiveShadow = true;
-    const rim = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.56, r * 0.56, w + 0.02, 12), jdYellow);
-    tire.add(rim);
-    g.add(tire);
-    wheels.push(tire);
+  if (kit.tractor) {
+    const tractorGlb = fitGlb(kit.tractor, 1.18, false);
+    // Shift back slightly so front tires clear the sweeper and steering wheel sits at chest height
+    tractorGlb.position.set(0, 0, -0.22);
+    g.add(tractorGlb);
+  } else {
+    // Narrowed central chassis so wheels sit cleanly outside on axles (no body clipping)
+    const chassis = new THREE.Mesh(boxGeo(V(-0.32, 0.24, -0.78), V(0.32, 0.50, 0.72), 0, true), jdGreen);
+    chassis.castShadow = chassis.receiveShadow = true;
+    g.add(chassis);
+
+    // Raised rear fenders above rear tires (y = 0.75..0.81 clears wheel top at 0.72)
+    const fenderL = new THREE.Mesh(boxGeo(V(-0.63, 0.75, -0.76), V(-0.38, 0.81, -0.16), 0, true), jdGreen);
+    const fenderR = new THREE.Mesh(boxGeo(V(0.38, 0.75, -0.76), V(0.63, 0.81, -0.16), 0, true), jdGreen);
+    fenderL.castShadow = fenderR.castShadow = true;
+    g.add(fenderL, fenderR);
+
+    // Hood (front +Z)
+    const hood = new THREE.Mesh(boxGeo(V(-0.34, 0.50, 0.08), V(0.34, 0.94, 0.82), 0, true), jdGreen);
+    hood.castShadow = hood.receiveShadow = true;
+    g.add(hood);
+
+    // Yellow John Deere side stripes + front grille
+    const stripeL = new THREE.Mesh(boxGeo(V(-0.355, 0.74, 0.12), V(-0.335, 0.84, 0.80), 0, true), jdYellow);
+    const stripeR = new THREE.Mesh(boxGeo(V(0.335, 0.74, 0.12), V(0.355, 0.84, 0.80), 0, true), jdYellow);
+    const grille = new THREE.Mesh(boxGeo(V(-0.28, 0.54, 0.80), V(0.28, 0.90, 0.85), 0, true), jdYellow);
+    g.add(stripeL, stripeR, grille);
+
+    // Exhaust stack
+    const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.55, 10), darkMetal);
+    stack.position.set(-0.24, 1.15, 0.56);
+    stack.castShadow = true;
+    g.add(stack);
+
+    // Saddle-brown seat + steering wheel
+    const seatBase = new THREE.Mesh(boxGeo(V(-0.26, 0.52, -0.52), V(0.26, 0.64, -0.14), 0, true), seatMat);
+    const seatBack = new THREE.Mesh(boxGeo(V(-0.26, 0.64, -0.56), V(0.26, 0.92, -0.44), 0, true), seatMat);
+    seatBase.castShadow = seatBack.castShadow = true;
+    g.add(seatBase, seatBack);
+
+    const steerCol = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.45, 8), darkMetal);
+    steerCol.position.set(0, 0.82, 0.05);
+    steerCol.rotation.x = -0.45;
+    const steerRim = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.026, 8, 18), darkMetal);
+    steerRim.position.set(0, 1.0, -0.05);
+    steerRim.rotation.x = Math.PI / 2 - 0.45;
+    g.add(steerCol, steerRim);
+
+    // Front & rear axles connecting wheels cleanly to chassis
+    const rearAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.04, 10), darkMetal);
+    rearAxle.rotation.z = Math.PI / 2;
+    rearAxle.position.set(0, 0.36, -0.46);
+    const frontAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.96, 10), darkMetal);
+    frontAxle.rotation.z = Math.PI / 2;
+    frontAxle.position.set(0, 0.25, 0.52);
+    g.add(rearAxle, frontAxle);
+
+    // 4 Wheels (chunky tires + yellow rims) — clear of chassis & hood
+    const wheelSpecs: [number, number, number, number, number][] = [
+      [-0.52, 0.36, -0.46, 0.36, 0.24],
+      [0.52, 0.36, -0.46, 0.36, 0.24],
+      [-0.48, 0.25, 0.52, 0.25, 0.18],
+      [0.48, 0.25, 0.52, 0.25, 0.18],
+    ];
+    for (const [wx, wy, wz, r, w] of wheelSpecs) {
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 16), rubberMat);
+      tire.rotation.z = Math.PI / 2;
+      tire.position.set(wx, wy, wz);
+      tire.castShadow = tire.receiveShadow = true;
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.56, r * 0.56, w + 0.02, 12), jdYellow);
+      tire.add(rim);
+      g.add(tire);
+      wheels.push(tire);
+    }
   }
 
-  // Front rotary bristle snow sweeper
-  const armL = new THREE.Mesh(boxGeo(V(-0.32, 0.28, 0.72), V(-0.22, 0.38, 1.25), 0, true), darkMetal);
-  const armR = new THREE.Mesh(boxGeo(V(0.22, 0.28, 0.72), V(0.32, 0.38, 1.25), 0, true), darkMetal);
-  const shroud = new THREE.Mesh(boxGeo(V(-0.78, 0.38, 0.98), V(0.78, 0.54, 1.44), 0, true), jdYellow);
-  shroud.castShadow = true;
-  g.add(armL, armR, shroud);
+  // Twin HDR glowing headlights (NOINK) — only on fallback primitive tractor (GLB has built-in headlights)
+  if (!kit.tractor) {
+    const lampMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.1, 1.4) });
+    for (const sx of [-0.22, 0.22]) {
+      const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.06, 12), lampMat);
+      lamp.rotation.x = Math.PI / 2;
+      lamp.position.set(sx, 0.76, 0.86);
+      lamp.layers.set(NOINK);
+      g.add(lamp);
+    }
+  }
+
+  // Front rotary bristle snow sweeper (arms stop behind drum; angled sweeperGroup keeps shroud cleanly above brush)
+  const armL = new THREE.Mesh(boxGeo(V(-0.30, 0.28, 0.72), V(-0.20, 0.36, 1.08), 0, true), darkMetal);
+  const armR = new THREE.Mesh(boxGeo(V(0.20, 0.28, 0.72), V(0.30, 0.36, 1.08), 0, true), darkMetal);
+  g.add(armL, armR);
+
+  const sweeperGroup = new THREE.Group();
+  sweeperGroup.position.set(0, 0, 1.34);
+  sweeperGroup.rotation.y = 0.24; // angled like a real snow sweeper
+
+  // Yellow hood sits cleanly ABOVE brush top (brush radius 0.25 at y=0.25 -> top 0.50; shroud y=0.52..0.62)
+  const shroud = new THREE.Mesh(boxGeo(V(-0.78, 0.52, -0.26), V(0.78, 0.62, 0.26), 0, true), jdYellow);
+  const endCapL = new THREE.Mesh(boxGeo(V(-0.79, 0.22, -0.24), V(-0.74, 0.54, 0.24), 0, true), jdYellow);
+  const endCapR = new THREE.Mesh(boxGeo(V(0.74, 0.22, -0.24), V(0.79, 0.54, 0.24), 0, true), jdYellow);
+  shroud.castShadow = endCapL.castShadow = endCapR.castShadow = true;
+  sweeperGroup.add(shroud, endCapL, endCapR);
 
   const brushCyl = new THREE.Group();
-  brushCyl.position.set(0, 0.26, 1.22);
-  brushCyl.rotation.y = 0.24; // angled like a real snow sweeper
-  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 1.46, 14), darkMetal);
+  brushCyl.position.set(0, 0.25, 0);
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 1.44, 14), darkMetal);
   drum.rotation.z = Math.PI / 2;
   drum.castShadow = true;
   brushCyl.add(drum);
   for (let i = 0; i < 6; i++) {
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.08, 12), i % 2 === 0 ? jdYellow : snowMat);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.08, 12), i % 2 === 0 ? jdYellow : snowMat);
     ring.rotation.z = Math.PI / 2;
-    ring.position.x = -0.58 + i * 0.23;
+    ring.position.x = -0.57 + i * 0.228;
     brushCyl.add(ring);
   }
-  g.add(brushCyl);
+  sweeperGroup.add(brushCyl);
+  g.add(sweeperGroup);
 
   // Snow spray puffs kicked ahead of the brush
   const tractorSpray = new THREE.Group();
@@ -299,7 +344,182 @@ function makeSnowplowTractor(parent: THREE.Object3D) {
   g.add(cs);
 
   parent.add(g);
-  return { tractorGroup: g, brushCyl, wheels, tractorSpray };
+  // Custom raised 3D saddle-brown tractor seat mounted over tractor.glb cockpit so driver sits clearly WITH full 2 legs & boots
+  // Cushion top Y = 0.84, backrest Z = -0.96, footrest floor Y = 0.44..0.48
+  // Classic John Deere yellow-tan 3D seat cushion + backrest + steel pedestal
+  const jdSeatMat = new THREE.MeshStandardMaterial({ color: "#e0b63a", roughness: 0.62, metalness: 0.04 });
+  const seatGroup = new THREE.Group();
+  seatGroup.name = "tractorSeat3D";
+  const seatPedestal = new THREE.Mesh(boxGeo(V(-0.07, 0.62, -0.96), V(0.07, 0.80, -0.86), 0, true), darkMetal);
+  const seatCushion = new THREE.Mesh(boxGeo(V(-0.21, 0.80, -1.02), V(0.21, 0.86, -0.80), 0, true), jdSeatMat);
+  const seatBack = new THREE.Mesh(boxGeo(V(-0.21, 0.85, -1.06), V(0.21, 1.08, -1.00), 0, true), jdSeatMat);
+  const seatRim = new THREE.Mesh(boxGeo(V(-0.22, 0.79, -1.03), V(0.22, 0.81, -0.79), 0, true), darkMetal);
+  seatCushion.castShadow = seatBack.castShadow = seatPedestal.castShadow = true;
+  seatCushion.receiveShadow = seatBack.receiveShadow = true;
+  seatGroup.add(seatPedestal, seatCushion, seatBack, seatRim);
+  g.add(seatGroup);
+
+  // 1) Programmatically derive exact local Box3 bounds of yellow seat cushion, backrest & pedestal
+  g.updateMatrixWorld(true);
+  const seatBox = new THREE.Box3().setFromObject(seatCushion);
+  const backBox = new THREE.Box3().setFromObject(seatBack);
+  const pedestalBox = new THREE.Box3().setFromObject(seatPedestal);
+  const seatTopY = seatBox.max.y;
+  const seatFrontZ = seatBox.max.z;
+  const backrestFrontZ = backBox.max.z;
+
+  // 2) True 3D L-Pose Slim Cartoon Stick-Legs (matching all other bean-head characters: slim dark-slate sticks + compact boots, zero chunky pelvis box)
+  const driverLegs3D = new THREE.Group();
+  driverLegs3D.name = "driverLegs3D";
+  const stickLegMat = new THREE.MeshBasicMaterial({ color: "#283344" });
+  const bootMat = new THREE.MeshBasicMaterial({ color: "#181a22" });
+
+  const clearanceY = 0.015;
+  const pelvisMinY = seatTopY + clearanceY;
+  const hipZ = backrestFrontZ + 0.10; // strictly in front of backrestFrontZ
+  const thighGroup = new THREE.Group();
+  const shinGroup = new THREE.Group();
+
+  // Slim stick-leg radius (~0.012m matches toon.ts legW = 5.8*u at scale 0.68!)
+  const rLeg = 0.0125;
+  const thighCenterY = pelvisMinY + rLeg; // thighBottomY === seatTopY + 0.015 (zero overlap!)
+  const kneeZ = seatFrontZ + 0.048; // strictly in front of seatFrontZ with clearance
+  const thighLen = kneeZ - hipZ;
+  const ankleY = 0.61;
+  const ankleZ = kneeZ + 0.028;
+
+  for (const side of [-1, 1]) {
+    const lx = side * 0.048; // matches character hip spacing (14*u)
+    // Slim horizontal stick thigh resting ON TOP of yellow cushion
+    const thighCyl = new THREE.Mesh(new THREE.CylinderGeometry(rLeg, rLeg, thighLen, 10), stickLegMat);
+    thighCyl.rotation.x = Math.PI / 2;
+    thighCyl.position.set(lx, thighCenterY, (hipZ + kneeZ) * 0.5);
+    thighGroup.add(thighCyl);
+
+    // Smooth rounded knee joint strictly in front of seatFrontZ
+    const kneeSph = new THREE.Mesh(new THREE.SphereGeometry(rLeg * 1.05, 10, 8), stickLegMat);
+    kneeSph.position.set(lx, thighCenterY, kneeZ);
+    thighGroup.add(kneeSph);
+
+    // Slim stick shin angling down into open footwell
+    const kneePt = new THREE.Vector3(lx, thighCenterY, kneeZ);
+    const anklePt = new THREE.Vector3(lx, ankleY, ankleZ);
+    const shinVec = new THREE.Vector3().subVectors(anklePt, kneePt);
+    const shinCyl = new THREE.Mesh(new THREE.CylinderGeometry(rLeg, rLeg, shinVec.length(), 10), stickLegMat);
+    shinCyl.position.copy(kneePt).addScaledVector(shinVec, 0.5);
+    shinCyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), shinVec.clone().normalize());
+    shinGroup.add(shinCyl);
+
+    // Compact rounded cartoon stick-foot matching toon.ts drawFoot
+    const footCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.068, 10), bootMat);
+    footCyl.rotation.x = Math.PI / 2;
+    footCyl.position.set(lx, ankleY, ankleZ + 0.024);
+    shinGroup.add(footCyl);
+  }
+  driverLegs3D.add(thighGroup, shinGroup);
+  g.add(driverLegs3D);
+
+  // 3) Programmatic Box3 verification assertions (pelvisMinY >= seatTopY, zero seat & pedestal clipping)
+  g.updateMatrixWorld(true);
+  const thighBox = new THREE.Box3().setFromObject(thighGroup);
+  const shinBox = new THREE.Box3().setFromObject(shinGroup);
+  const checks = {
+    seatTopY: +seatTopY.toFixed(4),
+    seatFrontZ: +seatFrontZ.toFixed(4),
+    backrestFrontZ: +backrestFrontZ.toFixed(4),
+    pelvisMinY: +pelvisMinY.toFixed(4),
+    thighMinY: +thighBox.min.y.toFixed(4),
+    shinMinZ: +shinBox.min.z.toFixed(4),
+    thighIntersectsSeat: thighBox.intersectsBox(seatBox),
+    shinIntersectsSeat: shinBox.intersectsBox(seatBox),
+    shinIntersectsPedestal: shinBox.intersectsBox(pedestalBox),
+  };
+  if (
+    pelvisMinY < seatTopY ||
+    thighBox.min.y < seatTopY ||
+    checks.thighIntersectsSeat ||
+    checks.shinIntersectsSeat ||
+    checks.shinIntersectsPedestal ||
+    shinBox.min.z <= seatFrontZ
+  ) {
+    console.error("[SEAT_QA_ASSERT_FAIL]", JSON.stringify(checks));
+  } else {
+    console.log("[SEAT_QA_ASSERT_PASS]", JSON.stringify(checks));
+  }
+
+  // Mount 2D bean upper-body directly ON TOP of yellow cushion (pelvisMinY = seatTopY + 0.015), seamlessly joined to the slim stick thighs
+  const tractorSeatAnchor = new THREE.Vector3(0, pelvisMinY, hipZ + 0.01);
+  // Raised 3D Steering Column & Wheel at ergonomic chest height (Y=1.07, Z=-0.66) so driver's arms stay naturally short
+  const tractorSteeringAnchor = new THREE.Vector3(0, 1.07, -0.66);
+  // Anchor column base deeply into solid green tractor cowl/dashboard (Z=-0.42, Y=0.68) with mounting boss so it never floats!
+  const steerBase = new THREE.Vector3(0, 0.68, -0.42);
+  const colVec = new THREE.Vector3().subVectors(tractorSteeringAnchor, steerBase);
+  const steerCol = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.028, colVec.length(), 12), darkMetal);
+  steerCol.position.copy(steerBase).addScaledVector(colVec, 0.5);
+  steerCol.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), colVec.clone().normalize());
+  steerCol.castShadow = true;
+  const steerBoss = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.056, 0.09, 12), darkMetal);
+  steerBoss.position.set(0, 0.77, -0.48);
+  steerBoss.quaternion.copy(steerCol.quaternion);
+  g.add(steerCol, steerBoss);
+
+  const wheelGroup = new THREE.Group();
+  wheelGroup.position.copy(tractorSteeringAnchor);
+  wheelGroup.rotation.x = 0.62; // tilted naturally toward driver
+  const wheelRim = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.016, 10, 22), rubberMat);
+  const wheelHub = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.026, 12), darkMetal);
+  wheelHub.rotation.x = Math.PI / 2;
+  wheelGroup.add(wheelRim, wheelHub);
+  for (let sp = 0; sp < 3; sp++) {
+    const ang = (sp * Math.PI * 2) / 3 + Math.PI / 2;
+    const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.11, 8), darkMetal);
+    spoke.position.set(Math.cos(ang) * 0.055, Math.sin(ang) * 0.055, 0);
+    spoke.rotation.z = ang - Math.PI / 2;
+    wheelGroup.add(spoke);
+  }
+  g.add(wheelGroup);
+
+  const driverSeatMount = new THREE.Group();
+  driverSeatMount.name = "driverSeatMount";
+  driverSeatMount.position.copy(tractorSeatAnchor);
+  g.add(driverSeatMount);
+
+  // 4) True 3D Slim Cartoon Stick-Arms (natural short length) gripping the raised steering wheel at 10-and-2
+  const driverArms3D = new THREE.Group();
+  driverArms3D.name = "driverArms3D";
+  const stickArmMat = new THREE.MeshBasicMaterial({ color: "#86411f" }); // matches toon.ts mix(HENDERSON.jacket, INK, 0.5)
+  const handDotMat = new THREE.MeshBasicMaterial({ color: "#241726" });  // matches toon.ts INK hand dot
+  const rArm = 0.0115;
+  const shY = pelvisMinY + 0.325;
+  const shZ = tractorSeatAnchor.z;
+
+  for (const side of [-1, 1]) {
+    const shPt = new THREE.Vector3(side * 0.084, shY, shZ);
+    const elbPt = new THREE.Vector3(side * 0.132, shY - 0.10, (shZ + tractorSteeringAnchor.z) * 0.5);
+    const gripPt = new THREE.Vector3(
+      side * 0.104,
+      tractorSteeringAnchor.y + 0.022,
+      tractorSteeringAnchor.z - 0.015
+    );
+    const addSeg = (a: THREE.Vector3, b: THREE.Vector3) => {
+      const vec = new THREE.Vector3().subVectors(b, a);
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(rArm, rArm, vec.length(), 10), stickArmMat);
+      cyl.position.copy(a).addScaledVector(vec, 0.5);
+      cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vec.clone().normalize());
+      driverArms3D.add(cyl);
+    };
+    addSeg(shPt, elbPt);
+    const elbSph = new THREE.Mesh(new THREE.SphereGeometry(rArm * 1.05, 8, 8), stickArmMat);
+    elbSph.position.copy(elbPt);
+    driverArms3D.add(elbSph);
+    addSeg(elbPt, gripPt);
+    const handSph = new THREE.Mesh(new THREE.SphereGeometry(0.0185, 10, 8), handDotMat);
+    handSph.position.copy(gripPt);
+    driverArms3D.add(handSph);
+  }
+  g.add(driverArms3D);
+
+  return { tractorGroup: g, brushCyl, wheels, tractorSpray, driverSeatMount, driverLegs3D, driverArms3D, tractorSeatAnchor, tractorSteeringAnchor };
 }
 
 export function buildStadium(root: THREE.Group, kit: Kit = {}): StadiumRig {
@@ -349,32 +569,114 @@ export function buildStadium(root: THREE.Group, kit: Kit = {}): StadiumRig {
   // Reactive Green Cleared Arc (drawn progressively behind the John Deere brush!)
   const clearedArc = makeClearedArcRibbon(root);
 
-  // 2-tier Schaefer Stadium Bowl (back + left + right) with snow-dusted ledges
-  const addWallStand = (x0: number, x1: number, z0: number, z1: number, h: number) => {
-    b.add(boxGeo(V(x0, 0, z0), V(x1, h, z1), 4, false), standBaseMat);
-    b.add(boxGeo(V(x0, h, z0), V(x1, h + 0.12, z1), 4, false), snowCapMat);
-  };
-  addWallStand(-22, 22, -22, -16.2, 4.4);
-  addWallStand(-25, 25, -27, -22, 8.2);
-  addWallStand(-22, -16, -22, 16, 4.4);
-  addWallStand(-27, -22, -26, 18, 8.2);
-  addWallStand(16, 22, -22, 16, 4.4);
-  addWallStand(22, 27, -26, 18, 8.2);
+  // 2-tier Stepped Schaefer Stadium Bowl (North + West + East) with snow-dusted ledges & aisle stairs
+  // Lower deck: 4 stepped bleacher tiers rising from z=-16.2 (y=1.95) to z=-21.4 (y=4.55)
+  for (let tIdx = 0; tIdx < 4; tIdx++) {
+    const yTop = 2.0 + tIdx * 0.65;
+    const zF = -16.2 - tIdx * 1.3;
+    const zB = zF - 1.35;
+    b.add(boxGeo(V(-22, 0, zB), V(22, yTop, zF), 4, false), standBaseMat);
+    b.add(boxGeo(V(-22, yTop, zB), V(22, yTop + 0.08, zF), 4, false), snowCapMat);
+    // West & East side lower deck steps
+    const xOut = 16.0 + tIdx * 1.35;
+    b.add(boxGeo(V(-(xOut + 1.4), 0, -21.4), V(-xOut, yTop, 16), 4, false), standBaseMat);
+    b.add(boxGeo(V(-(xOut + 1.4), yTop, -21.4), V(-xOut, yTop + 0.08, 16), 4, false), snowCapMat);
+    b.add(boxGeo(V(xOut, 0, -21.4), V(xOut + 1.4, yTop, 16), 4, false), standBaseMat);
+    b.add(boxGeo(V(xOut, yTop, -21.4), V(xOut + 1.4, yTop + 0.08, 16), 4, false), snowCapMat);
+  }
 
-  // Stadium wall fascia + Patriots/NFL colored ribbon bands
+  // Tier-2 Fascia Divider + Upper Deck (4 stepped tiers from y=5.0 to y=8.4) + Snow-Dusted Roof Overhang
+  b.add(boxGeo(V(-23, 4.45, -21.75), V(23, 5.25, -21.35), 4, false), fasciaMat);
+  b.add(boxGeo(V(-23, 5.05, -21.72), V(23, 5.25, -21.30), 4, false), patBlueMat);
+  for (let tIdx = 0; tIdx < 4; tIdx++) {
+    const yTop = 5.3 + tIdx * 0.78;
+    const zF = -21.6 - tIdx * 1.3;
+    const zB = zF - 1.35;
+    b.add(boxGeo(V(-25, 4.4, zB), V(25, yTop, zF), 4, false), standBaseMat);
+    b.add(boxGeo(V(-25, yTop, zB), V(25, yTop + 0.09, zF), 4, false), snowCapMat);
+    const xOut = 21.4 + tIdx * 1.35;
+    b.add(boxGeo(V(-(xOut + 1.4), 4.4, -26.8), V(-xOut, yTop, 18), 4, false), standBaseMat);
+    b.add(boxGeo(V(-(xOut + 1.4), yTop, -26.8), V(-xOut, yTop + 0.09, 18), 4, false), snowCapMat);
+    b.add(boxGeo(V(xOut, 4.4, -26.8), V(xOut + 1.4, yTop, 18), 4, false), standBaseMat);
+    b.add(boxGeo(V(xOut, yTop, -26.8), V(xOut + 1.4, yTop + 0.09, 18), 4, false), snowCapMat);
+  }
+  // Rear upper parapet & snow-dusted press-box roof overhang
+  b.add(boxGeo(V(-25.5, 8.2, -27.5), V(25.5, 9.25, -26.8), 4, false), fasciaMat);
+  b.add(boxGeo(V(-25.6, 9.25, -27.6), V(25.6, 9.42, -25.4), 4, false), snowCapMat);
+
+  // Concrete Aisle Stairs & Yellow Handrails dividing North lower deck sections
+  for (const ax of [-11, -4, 4, 11]) {
+    for (let s = 0; s < 6; s++) {
+      b.add(boxGeo(V(ax - 0.45, 1.9 + s * 0.44, -16.4 - s * 0.85 - 0.85), V(ax + 0.45, 2.34 + s * 0.44, -16.4 - s * 0.85), 2, false), fasciaMat);
+    }
+    b.add(boxGeo(V(ax - 0.03, 2.55, -21.2), V(ax + 0.03, 2.63, -16.3), 0, false), uprightMat);
+  }
+
+  // Stadium front wall fascia + Patriots/NFL colored ribbon bands
   b.add(boxGeo(V(-16.2, 0, -16.3), V(16.2, 1.35, -16.0), 4, false), fasciaMat);
   b.add(boxGeo(V(-16.0, 1.35, -16.25), V(16.0, 1.72, -15.98), 4, false), patBlueMat);
   b.add(boxGeo(V(-16.0, 1.72, -16.25), V(16.0, 1.95, -15.98), 4, false), redRibbonMat);
 
-  // Crowd slope cards (bundled winter fans)
-  const crowdBack1 = new THREE.Mesh(quad(V(-20, 1.95, -16.2), V(20, 1.95, -16.2), V(20, 4.5, -21.8), V(-20, 4.5, -21.8)), crowdMat);
-  const crowdBack2 = new THREE.Mesh(quad(V(-23, 4.7, -22.0), V(23, 4.7, -22.0), V(23, 8.3, -26.8), V(-23, 8.3, -26.8)), crowdMat);
-  const crowdLeft = new THREE.Mesh(quad(V(-16.0, 1.8, 15), V(-16.0, 1.8, -16), V(-21.8, 4.5, -16), V(-21.8, 4.5, 15)), crowdMat);
-  const crowdRight = new THREE.Mesh(quad(V(16.0, 1.8, -16), V(16.0, 1.8, 15), V(21.8, 4.5, 15), V(21.8, 4.5, -16)), crowdMat);
+  // Crowd slope backdrop cards sitting ABOVE the stepped tiers (never buried inside blocks!)
+  const crowdBack1 = new THREE.Mesh(quad(V(-21, 2.15, -16.25), V(21, 2.15, -16.25), V(21, 4.75, -21.35), V(-21, 4.75, -21.35)), crowdMat);
+  const crowdBack2 = new THREE.Mesh(quad(V(-24, 5.45, -21.65), V(24, 5.45, -21.65), V(24, 8.65, -26.85), V(-24, 8.65, -26.85)), crowdMat);
+  const crowdLeft = new THREE.Mesh(quad(V(-16.05, 2.15, 15), V(-16.05, 2.15, -16), V(-21.35, 4.75, -16), V(-21.35, 4.75, 15)), crowdMat);
+  const crowdRight = new THREE.Mesh(quad(V(16.05, 2.15, -16), V(16.05, 2.15, 15), V(21.35, 4.75, 15), V(21.35, 4.75, -16)), crowdMat);
   for (const cm of [crowdBack1, crowdBack2, crowdLeft, crowdRight]) {
     cm.layers.set(NOINK);
     root.add(cm);
   }
+
+  // 3D Instanced Winter Spectators in stepped North Lower Deck rows (3 draw calls total!)
+  const crowdSpecs: CrowdSpec[] = [];
+  const rowDefs: [number, number][] = [
+    [-16.75, 2.45],
+    [-18.05, 3.10],
+    [-19.35, 3.75],
+    [-20.65, 4.40],
+  ];
+  for (let ri = 0; ri < rowDefs.length; ri++) {
+    const [rz, ry] = rowDefs[ri];
+    for (let sx = -15.5; sx <= 15.5; sx += 0.72) {
+      // Leave aisle gaps at x = -11, -4, 4, 11
+      if (Math.abs(sx + 11) < 0.65 || Math.abs(sx + 4) < 0.65 || Math.abs(sx - 4) < 0.65 || Math.abs(sx - 11) < 0.65) continue;
+      const idx = crowdSpecs.length;
+      const jitX = (((idx * 37 + ri * 13) % 9) - 4) * 0.025;
+      crowdSpecs.push({
+        x: sx + jitX,
+        y: ry,
+        z: rz,
+        phase: (idx * 0.67 + ri * 1.4) % (Math.PI * 2),
+        amp: 0.035 + (idx % 4) * 0.012,
+        sc: 0.90 + (idx % 5) * 0.04,
+      });
+    }
+  }
+  const specMat = new THREE.MeshLambertMaterial({ color: "#ffffff" });
+  const crowdBodies = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.22, 0.52, 8), specMat, crowdSpecs.length);
+  const crowdHeads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.18, 8, 6), specMat, crowdSpecs.length);
+  const crowdBeanies = new THREE.InstancedMesh(new THREE.SphereGeometry(0.19, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.55), specMat, crowdSpecs.length);
+  for (const im of [crowdBodies, crowdHeads, crowdBeanies]) {
+    im.layers.set(NOINK);
+    im.castShadow = false;
+    im.receiveShadow = false;
+  }
+  const coatPal = ["#8b2e34", "#1f3c70", "#465a70", "#b48a42", "#5d6574", "#325648", "#7c2d36"];
+  const beaniePal = ["#c8383f", "#1d3868", "#e0ab38", "#e5eaf2", "#3a4354", "#d97706"];
+  const facePal = ["#e8e4ec", "#f2edf5", "#dce2ec"];
+  const cTmp = new THREE.Color();
+  for (let i = 0; i < crowdSpecs.length; i++) {
+    cTmp.set(coatPal[(i * 7) % coatPal.length]);
+    crowdBodies.setColorAt(i, cTmp);
+    cTmp.set(facePal[i % facePal.length]);
+    crowdHeads.setColorAt(i, cTmp);
+    cTmp.set(beaniePal[(i * 5) % beaniePal.length]);
+    crowdBeanies.setColorAt(i, cTmp);
+  }
+  crowdBodies.instanceColor!.needsUpdate = true;
+  crowdHeads.instanceColor!.needsUpdate = true;
+  crowdBeanies.instanceColor!.needsUpdate = true;
+  root.add(crowdBodies, crowdHeads, crowdBeanies);
 
   // Yellow 3D Field-Goal Uprights at [0, 0, -11.5]
   const uZ = -11.5;
@@ -420,20 +722,41 @@ export function buildStadium(root: THREE.Group, kit: Kit = {}): StadiumRig {
   }
   railBatch.add(boxGeo(V(-14, 0.80, -15.82), V(14, 0.88, -15.70)), railMat);
 
-  // 3D John Deere Snowplow Tractor
-  const { tractorGroup, brushCyl, wheels, tractorSpray } = makeSnowplowTractor(root);
+  // 3D John Deere Snowplow Tractor (.glb + rotary snow sweeper)
+  const { tractorGroup, brushCyl, wheels, tractorSpray, driverSeatMount, driverLegs3D, driverArms3D, tractorSeatAnchor, tractorSteeringAnchor } = makeSnowplowTractor(root, kit);
 
   // Kicking Tee + Football (.glb) at KICK_SPOT [0, 0, -2.6]
   const tee = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.08, 10), redRibbonMat);
   tee.position.set(KICK_SPOT[0], 0.04, KICK_SPOT[2]);
   root.add(tee);
 
-  let football: THREE.Object3D;
-  if (kit.football) {
-    football = fitGlb(kit.football, 0.32, true);
-  } else {
-    football = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), lam("fb_fb", () => ({ color: "#8c4a24" })));
-    football.scale.set(1, 0.62, 0.62);
+  // High-res realistic pebbled leather NFL football (smooth prolate spheroid + cowhide texture + raised 3D white laces)
+  const football = new THREE.Group();
+  const fbTex = footballLeatherTex();
+  const fbMat = new THREE.MeshStandardMaterial({
+    map: fbTex,
+    bumpMap: fbTex,
+    bumpScale: 0.016,
+    roughness: 0.58,
+    metalness: 0.04,
+  });
+  const fbBody = new THREE.Mesh(new THREE.SphereGeometry(0.165, 36, 24), fbMat);
+  fbBody.rotation.z = Math.PI / 2;
+  fbBody.scale.set(0.60, 1.06, 0.60);
+  fbBody.castShadow = true;
+  fbBody.receiveShadow = true;
+  football.add(fbBody);
+
+  const laceMat = new THREE.MeshStandardMaterial({ color: "#f6f7fa", roughness: 0.52, metalness: 0.02 });
+  const mainLace = new THREE.Mesh(new THREE.CapsuleGeometry(0.0055, 0.088, 6, 8), laceMat);
+  mainLace.rotation.z = Math.PI / 2;
+  mainLace.position.set(0, 0.098, 0);
+  football.add(mainLace);
+  for (let li = -3; li <= 3; li++) {
+    const cross = new THREE.Mesh(new THREE.CapsuleGeometry(0.0042, 0.028, 4, 6), laceMat);
+    cross.rotation.x = Math.PI / 2;
+    cross.position.set(li * 0.015, 0.099 - Math.abs(li) * 0.0012, 0);
+    football.add(cross);
   }
   football.position.set(KICK_SPOT[0], 0.16, KICK_SPOT[2]);
   root.add(football);
@@ -472,23 +795,31 @@ export function buildStadium(root: THREE.Group, kit: Kit = {}): StadiumRig {
   const fFlag = new THREE.Mesh(boxGeo(V(1.25, 1.65, -0.87), V(1.92, 2.08, -0.83), 0, true), redRibbonMat);
   golfGroup.add(gTee, gBall, fPole, fFlag);
 
-  // Red cartoon lawnmower
+  // 3D Push Lawnmower (.glb with procedural fallback)
   const mowerGroup = new THREE.Group();
-  const mowerDeck = new THREE.Mesh(boxGeo(V(-0.42, 0.10, -0.45), V(0.42, 0.34, 0.45), 0, true), lam("mowerRed", () => ({ color: "#d62828" })));
-  const mowerEngine = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.24, 12), steelMat);
-  mowerEngine.position.set(0, 0.44, 0);
-  const mowerHandle = new THREE.Mesh(boxGeo(V(-0.34, 0.34, -0.95), V(0.34, 0.98, -0.88), 0, true), railMat);
-  mowerDeck.castShadow = mowerEngine.castShadow = true;
-  mowerGroup.add(mowerDeck, mowerEngine, mowerHandle);
-  for (const [wx, wz] of [[-0.44, -0.32], [0.44, -0.32], [-0.44, 0.32], [0.44, 0.32]]) {
-    const mw = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 10), standBaseMat);
-    mw.rotation.z = Math.PI / 2;
-    mw.position.set(wx, 0.14, wz);
-    mowerGroup.add(mw);
+  if (kit.lawnmower) {
+    const lm = fitGlb(kit.lawnmower, 0.98, false);
+    mowerGroup.add(lm);
+  } else {
+    const mowerDeck = new THREE.Mesh(boxGeo(V(-0.42, 0.10, -0.45), V(0.42, 0.34, 0.45), 0, true), lam("mowerRed", () => ({ color: "#d62828" })));
+    const mowerEngine = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.24, 12), steelMat);
+    mowerEngine.position.set(0, 0.44, 0);
+    const mowerHandle = new THREE.Mesh(boxGeo(V(-0.34, 0.34, -0.95), V(0.34, 0.98, -0.88), 0, true), railMat);
+    mowerDeck.castShadow = mowerEngine.castShadow = true;
+    mowerGroup.add(mowerDeck, mowerEngine, mowerHandle);
   }
   mowerGroup.position.set(-2.0, 0.03, 0.15);
   mowerGroup.rotation.y = Math.PI / 2;
   golfGroup.add(mowerGroup);
+
+  if (kit.golfBag) {
+    const gb = fitGlb(kit.golfBag, 1.05, false);
+    gb.position.set(1.38, 0.04, 0.25);
+    gb.rotation.y = -0.45;
+    const gbCs = makeContactShadow(0.48, 0.48, 0.38);
+    gbCs.position.set(1.38, 0.05, 0.25);
+    golfGroup.add(gb, gbCs);
+  }
 
   // ---------------- Zone 5: 1983 Snowplow Rule Gate (RULE_ORIGIN = [9.2, 0, 5.8]) ----------------
   const ruleGroup = new THREE.Group();
@@ -544,19 +875,31 @@ export function buildStadium(root: THREE.Group, kit: Kit = {}): StadiumRig {
   pressGroup.position.set(...PRESS_ORIGIN);
   root.add(pressGroup);
 
-  const woodMat = pbrWood("sideline_bench_wood", { base: "#7a5436", roughness: 0.72 });
-  const benchTop = new THREE.Mesh(boxGeo(V(-3.4, 0.44, -1.6), V(-1.2, 0.52, -1.05), 1, true), woodMat);
-  const benchLegL = new THREE.Mesh(boxGeo(V(-3.2, 0, -1.52), V(-3.05, 0.44, -1.12), 0, false), steelMat);
-  const benchLegR = new THREE.Mesh(boxGeo(V(-1.5, 0, -1.52), V(-1.35, 0.44, -1.12), 0, false), steelMat);
-  benchTop.castShadow = benchTop.receiveShadow = true;
-  pressGroup.add(benchTop, benchLegL, benchLegR);
+  if (kit.sidelineBench) {
+    const bench = fitGlb(kit.sidelineBench, 0.52, false);
+    bench.position.set(-0.95, 0, -1.95);
+    pressGroup.add(bench);
+  } else {
+    const woodMat = pbrWood("sideline_bench_wood", { base: "#7a5436", roughness: 0.72 });
+    const benchTop = new THREE.Mesh(boxGeo(V(-3.4, 0.44, -1.6), V(-1.2, 0.52, -1.05), 1, true), woodMat);
+    const benchLegL = new THREE.Mesh(boxGeo(V(-3.2, 0, -1.52), V(-3.05, 0.44, -1.12), 0, false), steelMat);
+    const benchLegR = new THREE.Mesh(boxGeo(V(-1.5, 0, -1.52), V(-1.35, 0.44, -1.12), 0, false), steelMat);
+    benchTop.castShadow = benchTop.receiveShadow = true;
+    pressGroup.add(benchTop, benchLegL, benchLegR);
+  }
+  if (kit.waterCooler) {
+    const cooler = fitGlb(kit.waterCooler, 0.68, false);
+    cooler.position.set(-1.38, 0.50, -1.95);
+    cooler.rotation.y = 0.25;
+    pressGroup.add(cooler);
+  }
   const benchCs = makeContactShadow(2.4, 0.75, 0.4);
-  benchCs.position.set(-2.3, 0.02, -1.32);
+  benchCs.position.set(-0.95, 0.02, -1.95);
   pressGroup.add(benchCs);
 
   if (kit.helmet) {
     const helm = fitGlb(kit.helmet, 0.38, false);
-    helm.position.set(-2.6, 0.52, -1.32);
+    helm.position.set(-0.68, 0.52, -1.95);
     helm.rotation.y = 0.42;
     pressGroup.add(helm);
   }
@@ -663,6 +1006,11 @@ export function buildStadium(root: THREE.Group, kit: Kit = {}): StadiumRig {
     brushCyl,
     wheels,
     tractorSpray,
+    driverSeatMount,
+    driverLegs3D,
+    driverArms3D,
+    tractorSeatAnchor,
+    tractorSteeringAnchor,
     clearedArc,
     sbScreen0,
     sbScreen3,
@@ -676,6 +1024,10 @@ export function buildStadium(root: THREE.Group, kit: Kit = {}): StadiumRig {
     snowPoints,
     updateSnow,
     crowdFlashes,
+    crowdHeads,
+    crowdBodies,
+    crowdBeanies,
+    crowdSpecs,
     dustUpdates,
   };
 }

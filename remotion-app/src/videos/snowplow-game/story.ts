@@ -80,8 +80,8 @@ export type TractorState = {
 export const tractorPosAt = (f: number): TractorState => {
   const t = f / FPS;
   // Beat 1 Hook (0..215): showcase tractor near center-field rolling slowly left
-  if (f < 215) {
-    const u = clamp01(f / 215);
+  if (f < 205) {
+    const u = clamp01(f / 205);
     return {
       x: 0.35 - u * 0.75,
       z: -2.6,
@@ -179,22 +179,24 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot => (
 // Beat 1: Hook (0..205) — Frame 0 immediately legible: John Deere tractor + Henderson + snowy stadium
 const B1_open = (f: number) => {
   const tr = tractorPosAt(f);
-  return dolly([tr.x - 1.75, 1.55, tr.z + 3.4], [tr.x - 0.1, 1.05, tr.z - 0.4], pushK(f, 0, 0.0025), {
+  return dolly([tr.x - 1.65, 1.55, tr.z + 3.6], [tr.x + 0.10, 1.02, tr.z - 0.25], pushK(f, 0, 0.0025), {
     fov: 45,
     roll: -0.025,
   });
 };
 const B1_henderson = (f: number) => {
   const tr = tractorPosAt(f);
-  return dolly([tr.x - 0.45, 1.62, tr.z + 2.35], [tr.x, 1.26, tr.z], pushK(f, 85, 0.0036), {
-    fov: 38,
+  const hx = tr.x - Math.sin(tr.rotY) * 0.54;
+  const hz = tr.z - Math.cos(tr.rotY) * 0.54;
+  return dolly([hx - 0.35, 1.60, hz + 2.65], [hx, 1.28, hz], pushK(f, 85, 0.0036), {
+    fov: 42,
     roll: 0.03,
   });
 };
 const B1_tractor = (f: number) => {
   const tr = tractorPosAt(f);
-  return dolly([tr.x - 1.55, 1.38, tr.z + 3.25], [tr.x - 0.15, 0.96, tr.z], pushK(f, 150, 0.004, 0.006, 18), {
-    fov: 41,
+  return dolly([tr.x - 1.45, 1.48, tr.z + 3.75], [tr.x + 0.16, 1.02, tr.z - 0.05], pushK(f, 150, 0.004, 0.006, 18), {
+    fov: 44,
     roll: -0.035,
   });
 };
@@ -206,15 +208,16 @@ const B2_bowl = (f: number) =>
     roll: 0,
   });
 const B2_frozen = (f: number) =>
-  dolly([0.2, 1.72, 2.2], [0.0, 1.28, -2.8], pushK(f, 315, 0.0028), {
-    fov: 44,
-    roll: 0.025,
+  dolly([0.0, 1.48, 0.95], [0.0, 1.18, -3.6], pushK(f, 315, 0.0026), {
+    fov: 46,
+    roll: 0.02,
   });
 
 // Beat 3: Creative Angle #1 Turf-Level Tee (y=0.28m) + Coach Ron Meyer + Inmate Henderson (442..750)
 const B3_tee = (f: number) =>
-  dolly([0.18, 0.28, -0.85], [0.0, 0.95, -9.5], pushK(f, 442, 0.0032), {
-    fov: 40,
+  // Low turf-level hero shot locked directly onto the snow-buried football on the tee (KICK_SPOT = [0, 0.16, -2.6]) with goalposts behind
+  dolly([0.36, 0.44, -0.75], [0.0, 0.30, -2.75], pushK(f, 442, 0.0014), {
+    fov: 42,
     roll: -0.02,
   });
 const B3_meyer = (f: number) =>
@@ -222,13 +225,25 @@ const B3_meyer = (f: number) =>
     fov: 38,
     roll: 0.035,
   });
-const B3_inmate = (f: number) =>
-  dolly([4.3, 1.7, 1.7], [5.4, 1.25, -0.8], pushK(f, 655, 0.0036), {
-    fov: 36,
-    roll: -0.03,
-  });
+const B3_inmate = (f: number) => {
+  // Front-3/4 hero close-up aligned with parked tractor's forward axis so Henderson's face & body never foreshorten edge-on
+  const tr = tractorPosAt(f);
+  const fwdX = Math.sin(tr.rotY), fwdZ = Math.cos(tr.rotY);
+  const rightX = Math.cos(tr.rotY), rightZ = -Math.sin(tr.rotY);
+  const hx = tr.x - fwdX * 0.76;
+  const hz = tr.z - fwdZ * 0.76;
+  return dolly(
+    [hx + fwdX * 2.55 - rightX * 0.95, 1.48, hz + fwdZ * 2.55 - rightZ * 0.95],
+    [hx + fwdX * 0.10, 1.12, hz + fwdZ * 0.10],
+    pushK(f, 655, 0.0026),
+    {
+      fov: 44,
+      roll: -0.025,
+    }
+  );
+};
 
-// Beat 4: Creative Angle #2 Tractor-Cab Driver POV + Angle #3 High 3/4 Bird's-Eye + 3–0 Kick (750..980)
+// Beat 4: Creative Angle #2 Low-3/4 Sweeper Action Cam + Angle #3 Bird's-Eye Cleared Arc + Side-3/4 Hero Kick (750..980)
 const B4_pov = (f: number) => {
   const tr = tractorPosAt(f);
   const fwdX = Math.sin(tr.rotY);
@@ -236,21 +251,36 @@ const B4_pov = (f: number) => {
   const rightX = Math.cos(tr.rotY);
   const rightZ = -Math.sin(tr.rotY);
   return {
-    pos: [tr.x + fwdX * 0.18 + rightX * 0.44, 1.56, tr.z + fwdZ * 0.18 + rightZ * 0.44] as V3,
-    look: [tr.x + fwdX * 3.2, 0.28, tr.z + fwdZ * 3.2] as V3,
-    fov: 50,
-    roll: -0.03,
+    // Front-left low 3/4 tracking shot: shows spinning yellow brush + emerging green turf + John Deere tractor & Henderson
+    pos: [tr.x + fwdX * 2.55 - rightX * 1.45, 1.15, tr.z + fwdZ * 2.55 - rightZ * 1.45] as V3,
+    look: [tr.x + fwdX * 0.22, 0.78, tr.z + fwdZ * 0.22] as V3,
+    fov: 46,
+    roll: -0.025,
   };
 };
 const B4_bird = (f: number) =>
-  dolly([0.2, 6.8, 3.8], [0.0, 0.2, -2.5], pushK(f, 855, 0.0024), {
+  dolly([0.2, 4.8, 3.2], [0.0, 0.2, -2.5], pushK(f, 845, 0.0024), {
     fov: 46,
     roll: 0,
   });
-const B4_kick = (f: number) =>
-  dolly([0.65, 1.45, 2.2], [0.0, 1.85, -6.5], pushK(f, 915, 0.0036, 0.006, 18), {
-    fov: 46,
-    roll: -0.035,
+const B4_kick = (f: number) => {
+  // Side-3/4 low hero angle from right side: frames full-body John Smith (left) + football on tee (center-right) -> tracks ball through uprights!
+  const liftU = smooth((f - 934) / 22);
+  return dolly(
+    [3.35, 1.16, -0.55],
+    [-0.12 + liftU * 0.04, 0.96 + liftU * 0.42, -2.55 - liftU * 0.40],
+    pushK(f, 882, 0.0022, 0.004, 16),
+    {
+      fov: 46,
+      roll: -0.02,
+    }
+  );
+};
+const B4_goal = (f: number) =>
+  // Dedicated goal-post shot (f942..980): frames both yellow uprights, full 3-0 scoreboard, and the leather football sailing straight through!
+  dolly([0.45, 2.65, -2.6], [0.0, 4.95, -13.2], pushK(f, 942, 0.0018), {
+    fov: 50,
+    roll: -0.01,
   });
 
 // Beat 5: Don Shula Protest & NFL Rulebook Zero Lines (980..1200)
@@ -281,35 +311,37 @@ const B7_rule = (f: number) =>
 
 // Beat 8: Press Scrum & Henderson's Jailhouse Quip (1462..TOTAL)
 const B8_press = (f: number) =>
-  dolly([PRESS_ORIGIN[0] - 0.25, 1.82, PRESS_ORIGIN[2] + 5.6], [PRESS_ORIGIN[0], 1.28, PRESS_ORIGIN[2]], pushK(f, 1462, 0.0028), {
-    fov: 46,
-    roll: 0.02,
+  dolly([PRESS_ORIGIN[0] - 0.15, 1.92, PRESS_ORIGIN[2] + 6.7], [PRESS_ORIGIN[0] - 0.12, 1.24, PRESS_ORIGIN[2] - 0.2], pushK(f, 1462, 0.0022), {
+    fov: 48,
+    roll: 0.015,
   });
 const B8_quip = (f: number) =>
-  dolly([0.18, 1.72, 12.75], [0.35, 1.56, 9.5], pushK(f, 1545, 0.0036, 0.005, 18), {
-    fov: 39,
+  dolly([0.25, 1.68, 12.15], [0.57, 1.46, 9.01], pushK(f, 1545, 0.0036, 0.005, 18), {
+    fov: 41,
     roll: -0.025,
   });
 
+// Hard cuts (`cut: true`) on all big zone jumps per SKILL.md; smooth glides only within the same local staging zone
 const CAMS: Record<number, Key[]> = {
   1: [
     { f: 0, s: B1_open },
-    { f: 85, dur: 20, s: B1_henderson },
-    { f: 150, dur: 18, s: B1_tractor },
-    { f: 205, dur: 24, s: B2_bowl },
-    { f: 315, dur: 24, s: B2_frozen },
-    { f: 442, dur: 20, s: B3_tee },
-    { f: 575, dur: 22, s: B3_meyer },
-    { f: 655, dur: 20, s: B3_inmate },
-    { f: 752, dur: 20, s: B4_pov },
-    { f: 855, dur: 22, s: B4_bird },
-    { f: 915, dur: 18, s: B4_kick },
-    { f: 980, dur: 20, s: B5_shula },
-    { f: 1082, dur: 20, s: B5_rulebook },
-    { f: 1200, dur: 22, s: B6_golf },
-    { f: 1329, dur: 22, s: B7_rule },
-    { f: 1462, dur: 22, s: B8_press },
-    { f: 1545, dur: 20, s: B8_quip },
+    { f: 85, dur: 18, s: B1_henderson },
+    { f: 150, dur: 16, s: B1_tractor },
+    { f: 205, cut: true, s: B2_bowl },
+    { f: 315, cut: true, s: B2_frozen },
+    { f: 442, cut: true, s: B3_tee },
+    { f: 575, cut: true, s: B3_meyer },
+    { f: 655, cut: true, s: B3_inmate },
+    { f: 752, cut: true, s: B4_pov },
+    { f: 845, cut: true, s: B4_bird },
+    { f: 882, cut: true, s: B4_kick },
+    { f: 942, cut: true, s: B4_goal },
+    { f: 980, cut: true, s: B5_shula },
+    { f: 1082, dur: 18, s: B5_rulebook },
+    { f: 1200, cut: true, s: B6_golf },
+    { f: 1329, cut: true, s: B7_rule },
+    { f: 1462, cut: true, s: B8_press },
+    { f: 1545, dur: 18, s: B8_quip },
   ],
 };
 

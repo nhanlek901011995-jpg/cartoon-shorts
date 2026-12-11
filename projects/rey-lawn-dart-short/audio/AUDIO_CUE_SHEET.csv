@@ -1,0 +1,14 @@
+cue_id,start,end,role,priority,visual_narration,why_needed,necessity,asset_status
+MUS-001,0.00,52.05,Music,HIGH,Full-length tense 1990s rock/suspense bed with Golden Silence dip at 20.70-21.38s,Drives pacing and 1996 Monday Night Wars tension,RECOMMENDED,ACQUIRED_PENDING_LISTEN
+AMB-001,0.00,52.05,Ambience,MEDIUM,Orlando night parking lot / distant city air,Spatial continuity across one-take outdoor backlot,ESSENTIAL,ACQUIRED_PENDING_LISTEN
+SFX-001,4.15,4.70,Hero SFX,HIGH,Hook: '...like a lawn dart into a truck',Accentuates fast horizontal throw visual in hook,RECOMMENDED,ACQUIRED_PENDING_LISTEN
+TRN-001,7.75,8.30,Transition,MEDIUM,"Hook end -> 'July twenty-ninth, Orlando'",Connects hook punchline to flashback setting,RECOMMENDED,ACQUIRED_PENDING_LISTEN
+SFX-001b,19.05,19.60,Hero SFX,HIGH,Launch: '...hurled him headfirst',Pre-impact air whip before trailer hit,ESSENTIAL,ACQUIRED_PENDING_LISTEN
+SFX-002,21.38,22.13,Hero SFX,CRITICAL,Climax: 'BOOM! The metal wall roared',Signature hollow sheet-metal crash impact,ESSENTIAL,ACQUIRED_PENDING_LISTEN
+SFX-003,24.60,27.40,Hero SFX,HIGH,'Shaky cameras and screaming chaos',Sells chaotic ambush panic,ESSENTIAL,ACQUIRED_PENDING_LISTEN
+SFX-004,26.75,27.65,Support SFX,MEDIUM,'...dialing nine-one-one',Telephonic cue for emergency call,TEST_FIRST,ACQUIRED_PENDING_LISTEN
+SFX-005,27.80,30.00,Hero SFX,HIGH,'...sending real police racing into the park',Approaching police cruiser siren,ESSENTIAL,ACQUIRED_PENDING_LISTEN
+SFX-006,31.30,31.95,Support SFX,MEDIUM,'...slapped the metal to break his fall',Tactile palm-on-metal slap,RECOMMENDED,ACQUIRED_PENDING_LISTEN
+SFX-007,35.95,36.70,Support SFX,LOW,'...fly through a glass window',Subtle glass tap on window prop,TEST_FIRST,ACQUIRED_PENDING_LISTEN
+SFX-008,40.75,41.33,Hero SFX,HIGH,'...giant hollow drum: thin metal booms',Acoustic bass drum boom illustrating analogy,ESSENTIAL,ACQUIRED_PENDING_LISTEN
+ACC-001,46.08,46.93,Accent,LOW,'...eighty-three-week ratings streak',Crisp broadcast milestone ding,OPTIONAL,ACQUIRED_PENDING_LISTEN

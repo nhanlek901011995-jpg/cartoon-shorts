@@ -675,7 +675,7 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
   old: { a: 118, torso: 1.0, legs: 1.2, tw: 0.78 },
 };
 
-export type FrontPose = "default" | "guard" | "punchL" | "punchR" | "ballet" | "mummy" | "victory" | "count" | "crossleg" | "film" | "signal" | "hold_sign" | "rps";
+export type FrontPose = "default" | "guard" | "punchL" | "punchR" | "ballet" | "mummy" | "victory" | "count" | "crossleg" | "film" | "signal" | "hold_sign" | "rps" | "dunk";
 export type FrontOpts = {
   phase?: number; expr?: Expr | ExprBlend; mode?: "march" | "stroll" | "stand" | "sit" | "fall"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
@@ -703,7 +703,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
   // body bob 5 % (march) / 3 % (stroll) of the height, lowest at contact (phase 0 and 0.5)
   const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : 0;
-  const torsoBot = mode === "sit" || pose === "crossleg" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
+  const torsoBot = pose === "crossleg" ? sole - 0.2 * HH : mode === "sit" ? sole - 0.88 * HH : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u;
   const legCol = o.shirtless ? mul(skin, [0.92, 0.85, 0.84]) : mix(o.pants, INK, 0.55);
@@ -729,10 +729,15 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       drawFoot([f[0] - side * 2 * u, f[1]], [f[0] + side * 10 * u, f[1] - 2 * u], side);
     }
   } else if (mode === "sit") {
+    // Anatomical 2-segment seated legs: thigh forward onto cushion (hip->knee) + shin vertical down to floor (knee->foot)
     for (const side of [-1, 1]) {
-      const h: P2 = [300 + side * 15 * u, hipY], k: P2 = [300 + side * 36 * u, hipY + 0.2 * HH], f: P2 = [300 + side * 44 * u, sole - 8 * u];
-      p.stroke(curve(h, k, f), legW, legCol);
-      drawFoot([f[0] - side * 2 * u, f[1]], [f[0] + side * 12 * u, f[1] - 5 * u], side);
+      const h: P2 = [300 + side * 14 * u, hipY];
+      const k: P2 = [300 + side * 24 * u, torsoBot + 0.14 * HH];
+      const f: P2 = [300 + side * 22 * u, sole - 5 * u];
+      p.stroke([h, k], legW, legCol);
+      p.stroke([k, f], legW, legCol);
+      p.dot(k[0], k[1], legW * 0.48);
+      drawFoot([f[0] - side * 2 * u, f[1]], [f[0] + side * 11 * u, f[1] + 0.8 * u], side);
     }
   } else if (mode === "fall") {
     const legs: [P2, P2, P2][] = [
@@ -840,6 +845,18 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     for (const side of [-1, 1]) {
       const S = sh(side);
       arms.push({ pts: [S, [tcx + side * (1.15 * T.a + 16 * u), S[1] - 0.28 * HH], [tcx + side * (1.25 * T.a + 24 * u), crown - 0.28 * HH]], front: true });
+    }
+  } else if (pose === "dunk") {
+    // Two-hand dunk reaching toward rim: punch 0..0.6 grips basketball high above rim -> slams down into rim; 0.6..1.0 releases & follows through
+    const k = clamp(punch, 0, 1);
+    const reachX = facing * 34 * u;
+    const spread = k <= 0.62 ? 15 * u : (15 + (k - 0.62) * 26) * u;
+    const handY = crown - (0.36 - k * 0.34) * HH;
+    for (const side of [-1, 1]) {
+      const S = sh(side);
+      const elbow: P2 = [tcx + reachX * 0.45 + side * (0.95 * T.a + 10 * u), S[1] - (0.32 - k * 0.14) * HH];
+      const hand: P2 = [tcx + reachX + side * spread, handY];
+      arms.push({ pts: [S, elbow, hand], front: true });
     }
   } else if (pose === "count") {
     const S0 = sh(-1), S1 = sh(1);

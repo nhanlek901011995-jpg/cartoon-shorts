@@ -8,8 +8,8 @@ export const EntryNbaCup: React.FC = () => (
     component={NbaCupShort}
     durationInFrames={NBA_CUP_FRAMES}
     fps={30}
-    width={1080}
-    height={1920}
+    width={1440}
+    height={2560}
   />
 );
 

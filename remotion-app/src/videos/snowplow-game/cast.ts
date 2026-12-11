@@ -154,65 +154,75 @@ const tier = (d: number): [number, number, number] =>
 
 const SUN = new THREE.Vector3(0.5, 0.75, -0.4).normalize();
 const tmp = new THREE.Vector3();
+const camLocal = new THREE.Vector3();
 const camRight = new THREE.Vector3();
 const camFwd = new THREE.Vector3();
 const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
 const hexOf = (c: [number, number, number], k = 1) => "#" + c.map((v) => Math.round(255 * toSrgb(1 - (1 - v) * k)).toString(16).padStart(2, "0")).join("");
 
 // ---------------- character outfits (bright white cartoon faces, varied silhouettes & winter gear) ----------------
+// Mark Henderson: iconic cartoon orange inmate jumpsuit + winter knit beanie for immediate visual storytelling
 const HENDERSON: Outfit = {
-  jacket: "#e86a17", pants: "#2b303c", boots: "#181a22",
-  hat: "cap", cap: "#1e293b", capPanel: "#f97316", hairTufts: "#2b201b",
+  jacket: "#e86a17", pants: "#334d6e", boots: "#181a22",
+  hat: "beanie", cap: "#1e293b", beanieCuff: "#f97316", hairTufts: "#2b201b",
   skin: "#f8f9fc", beard: "#2b201b", collar: "#f4f6fa", sash: "#181a24",
-  build: "adult", buttons: "#181a24",
+  build: "adult", noButtons: true,
 };
+// Coach Ron Meyer (1982 Patriots Head Coach): navy sideline winter parka (no plaid) + red/navy Patriots cap + headset
 const PAT_COACH: Outfit = {
   jacket: "#0f2c64", pants: "#252934", boots: "#161820",
-  hat: "cap", cap: "#0f2c64", capPanel: "#d62828", hairTufts: "#4a382c",
-  skin: "#f8f9fc", collar: "#d62828", plaid: "#0b204a",
-  build: "stout", belly: 1.08, headset: true, buttons: "#ffffff",
+  hat: "cap", cap: "#0f2c64", capPanel: "#c81d25", hairTufts: "#4a382c",
+  skin: "#f8f9fc", collar: "#c81d25",
+  build: "stout", belly: 1.08, headset: true, noButtons: true,
 };
+// John Smith #1 (1982 Patriots Home): white helmet w/ red-navy-red stripes & 1982 white facemask, red jersey, white pants
 const PAT_KICKER: Outfit = {
-  jacket: "#c81d25", pants: "#dce2ec", boots: "#181a22",
-  hat: "cap", cap: "#c81d25", capPanel: "#ffffff", hairTufts: "#2c221e",
-  skin: "#f8f9fc", collar: "#0f2c64",
-  build: "adult", jerseyNum: "1", buttons: "#ffffff",
+  jacket: "#c81d25", pants: "#f2f4f8", boots: "#181a22",
+  hat: "helmet", cap: "#f4f6f9", helmetStripe: ["#c81d25", "#0f2c64"], facemask: "#f4f6f9",
+  skin: "#f8f9fc", collar: "#f4f6f9",
+  build: "adult", jerseyNum: "1", buttons: "#ffffff", jerseyOutline: "#0f2c64", jerseyStripe: ["#f4f6f9", "#0f2c64"],
 };
+// Patriots Lineman #77 (1982 Patriots Home): white helmet w/ red-navy-red stripes & white facemask, red jersey, white pants
 const PAT_PLAYER: Outfit = {
-  jacket: "#c81d25", pants: "#dce2ec", boots: "#181a22",
-  hat: "cap", cap: "#0f2c64", capPanel: "#ffffff", hairTufts: "#2c221e",
-  skin: "#f8f9fc", collar: "#ffffff",
-  build: "adult", jerseyNum: "77", buttons: "#ffffff",
+  jacket: "#c81d25", pants: "#f2f4f8", boots: "#181a22",
+  hat: "helmet", cap: "#f4f6f9", helmetStripe: ["#c81d25", "#0f2c64"], facemask: "#f4f6f9",
+  skin: "#f8f9fc", collar: "#f4f6f9",
+  build: "adult", jerseyNum: "77", buttons: "#ffffff", jerseyOutline: "#0f2c64", jerseyStripe: ["#f4f6f9", "#0f2c64"],
 };
+// Dolphins #54 (1982 Miami Away at Schaefer Stadium): WHITE away jersey w/ aqua #54 outlined in orange, aqua pants, white helmet w/ orange-aqua stripes & grey facemask
 const MIA_PLAYER: Outfit = {
-  jacket: "#007c89", pants: "#f2f4f8", boots: "#181a22",
-  hat: "cap", cap: "#007c89", capPanel: "#f58220", hairTufts: "#2c221e",
-  skin: "#f8f9fc", collar: "#f58220",
-  build: "adult", jerseyNum: "54", buttons: "#f58220",
+  jacket: "#f4f6f9", pants: "#008e97", boots: "#181a22",
+  hat: "helmet", cap: "#f4f6f9", helmetStripe: ["#f58220", "#008e97"], facemask: "#8b95a5",
+  skin: "#f8f9fc", collar: "#008e97",
+  build: "adult", jerseyNum: "54", buttons: "#008e97", jerseyOutline: "#f58220", jerseyStripe: ["#008e97", "#f58220"],
 };
+// Coach Don Shula (1982 Dolphins Head Coach): aqua winter sideline parka + orange collar + silver hair + headset
 const MIA_COACH: Outfit = {
-  jacket: "#007c89", pants: "#252934", boots: "#161820",
-  hat: "cap", cap: "#007c89", capPanel: "#f58220", hairTufts: "#6c707a",
+  jacket: "#008e97", pants: "#252934", boots: "#161820",
+  hat: "cap", cap: "#008e97", capPanel: "#f58220", hairTufts: "#bcc2cc",
   skin: "#f8f9fc", collar: "#f58220",
-  build: "stout", belly: 1.12, headset: true, buttons: "#f58220",
+  build: "stout", belly: 1.12, headset: true, noButtons: true,
 };
+// 1982 NFL Referee (Pat Haggerty): WHITE Referee cap + WHITE pants (NFL wore white pants until 2006) + black/white stripes
 const REF_OUTFIT: Outfit = {
-  jacket: "#f4f5f7", pants: "#1a1c24", boots: "#14161e",
-  hat: "cap", cap: "#14161e", capPanel: "#ffffff", hairTufts: "#4a382c",
-  skin: "#f8f9fc",
+  jacket: "#f4f5f7", pants: "#f2f4f8", boots: "#14161e",
+  hat: "cap", cap: "#f4f6f9", capPanel: "#f4f6f9", hairTufts: "#4a382c",
+  skin: "#f8f9fc", collar: "#181a24",
   build: "adult", belly: 1.07, stripes: true,
 };
+// Snow Golfer (Beat 6): winter knit beanie + argyle/plaid sweater vest
 const GOLFER: Outfit = {
   jacket: "#dce2ec", pants: "#2b3a55", boots: "#3b2618",
-  hat: "cap", cap: "#c81d25", capPanel: "#f4f5f7", hairTufts: "#4a382c",
+  hat: "beanie", cap: "#c81d25", beanieCuff: "#f4f5f7", hairTufts: "#4a382c",
   skin: "#f8f9fc", collar: "#1e3a5f", plaid: "#1e3a5f",
   build: "adult",
 };
+// 1982 Sideline Reporters (Beat 8): winter parka + knit beanie + PRESS lanyard
 const REPORTER: Outfit = {
   jacket: "#6b5544", pants: "#252934", boots: "#181a22",
-  hat: "cap", cap: "#3a4354", capPanel: "#dce2ec", hairTufts: "#2b201b",
+  hat: "beanie", cap: "#3a4354", beanieCuff: "#c82832", hairTufts: "#2b201b",
   skin: "#f8f9fc", collar: "#dce2ec", lanyard: true,
-  build: "adult", buttons: "#2b241d",
+  build: "adult", noButtons: true,
 };
 
 const blendExpr = (from: Expr, to: Expr, f: number, f0: number, dur = 6): Expr | ExprBlend =>
@@ -227,6 +237,10 @@ const turnAt = (from: number, to: number, f: number, f0: number, dur: number) =>
 type CastPlace = {
   okey: string; outfit: Outfit; x: number; y: number; z: number; scale: number;
   roll?: number; mirror?: boolean; fo: FrontOpts; shadow?: boolean;
+  /** Optional parent Object3D (e.g., tractor driverSeatMount) for local-space attachment */
+  parent?: THREE.Object3D;
+  /** When set with parent, lock actor facing to parent +Z with yaw clamped to [-localYawMax, +localYawMax] */
+  localYawMax?: number;
 };
 type FxItem = {
   key: string; cw: number; ch: number; draw: (p: Pen) => void;
@@ -246,7 +260,7 @@ const addSparks = (fx: FxItem[], f: number, f0: number, at: V3, size = 1.15) => 
 };
 
 // ---------------- cast factory ----------------
-export const createCast = (root: THREE.Group) => {
+export const createCast = (root: THREE.Group, driverSeatMount?: THREE.Object3D) => {
   const pool = new Pool();
   const actors: Actor[] = [];
   const fxs: Fx[] = [];
@@ -274,49 +288,60 @@ export const createCast = (root: THREE.Group) => {
     const speaking = speechOpenAt(f, FPS);
 
     // ---- Mark Henderson seated on the John Deere Tractor (Beats 1, 3-end, 4, 8) ----
-    if (f < 215 || (f >= 630 && f < 980) || f >= 1430) {
+    if (f < 205 || (f >= 630 && f < 980) || f >= 1430) {
       const tr = tractorPosAt(f);
-      const seatX = tr.x - Math.sin(tr.rotY) * 0.30;
-      const seatZ = tr.z - Math.cos(tr.rotY) * 0.30;
-      const isQuipping = f >= 1570 && f <= 1618;
+      const isQuipping = f >= 1545 && f <= 1621;
       const hendExpr: Expr | ExprBlend =
-        f < 215 ? "grin" :
+        f < 205 ? "grin" :
         f < 980 ? "smile" :
-        isQuipping ? (speaking ? "laugh" : "grin") : "grin";
+        isQuipping ? (speaking ? "deadpan_talk" : "deadpan") : "deadpan";
+      // Mounted directly to tractorGroup.driverSeatMount at local (0, 0.701, -0.82):
+      // y = -0.36 nests hips/lower torso down into seat pan (base Y=0.341, shoulders Y=0.847, hands Y=0.822 on wheel rim Y=0.849)
+      // scale = 0.76 fits shoulder width (~0.24 m) cleanly inside seat bucket (0.458 m) & fenders
+      // localYawMax = 0.21 rad (~12 deg) locks body to tractor +Z forward axis so steering wheel stays in front of torso
+      const seatX = driverSeatMount ? 0 : tr.x - Math.sin(tr.rotY) * 0.72;
+      const seatY = driverSeatMount ? 0.0 : 0.92;
+      const seatZ = driverSeatMount ? 0 : tr.z - Math.cos(tr.rotY) * 0.72;
       chars.push({
         okey: "henderson_driver",
         outfit: HENDERSON,
+        parent: driverSeatMount,
+        localYawMax: driverSeatMount ? 0.26 : undefined,
         x: seatX,
-        y: 0.32,
+        y: seatY,
         z: seatZ,
-        scale: 0.95,
+        scale: 0.68,
         shadow: true,
         fo: {
           mode: "sit",
+          pose: "steer",
+          phase: tr.driving ? (f % 36) / 36 : 0,
           expr: hendExpr,
-          facing: f >= 1430 ? -1 : 1,
-          headYaw: f >= 1540 ? turnAt(-0.4, 0.05, f, 1545, 16) : 0,
-          tilt: f < 980 ? 3.0 : -2.0,
+          facing: 0,
+          headYaw: isQuipping ? 0.0 : f < 980 ? -0.18 : -0.08,
+          headTilt: isQuipping ? 0 : undefined,
+          look: isQuipping ? 0 : undefined,
+          tilt: isQuipping ? 0 : f < 980 ? 1.5 : 0,
           seed: 12,
         },
       });
     }
 
-    // ---- Beat 1-2: Shivering Patriots & Dolphins Players on Snow-Buried Field (0..442) ----
-    if (f < 442) {
+    // ---- Beat 2: Shivering Patriots & Dolphins Players on Snow-Buried Field (205..442, clear of Beat 1 tractor) ----
+    if (f >= 205 && f < 442) {
       const shiver = Math.sin(t * 24) * 2.5;
       chars.push({
-        okey: "field_pat", outfit: PAT_PLAYER, x: -1.45, y: 0, z: -4.2, scale: 1.0, shadow: true,
+        okey: "field_pat", outfit: PAT_PLAYER, x: -0.68, y: 0, z: -3.6, scale: 0.96, shadow: true,
         fo: { mode: "stand", pose: "guard", expr: "nervous", facing: 1, tilt: q(shiver, 6), seed: 21 },
       });
       chars.push({
-        okey: "field_mia", outfit: MIA_PLAYER, x: 1.45, y: 0, z: -4.2, scale: 1.0, shadow: true,
+        okey: "field_mia", outfit: MIA_PLAYER, x: 0.68, y: 0, z: -3.6, scale: 0.96, shadow: true,
         fo: { mode: "stand", pose: "guard", expr: "nervous", facing: -1, tilt: q(-shiver, 6), seed: 22 },
       });
     }
 
     // ---- Beat 3: Coach Ron Meyer waving at SIDELINE_ORIGIN & Inmate Mark Henderson climbing up (550..760) ----
-    if (f >= 550 && f < 760) {
+    if (f >= 550 && f < 750) {
       chars.push({
         okey: "ron_meyer", outfit: PAT_COACH, x: SIDELINE_ORIGIN[0], y: 0, z: SIDELINE_ORIGIN[2], scale: 1.02, shadow: true,
         fo: {
@@ -330,25 +355,37 @@ export const createCast = (root: THREE.Group) => {
       });
     }
 
-    // ---- Beat 4: Kicker John Smith stepping onto the cleared green turf & booting 3-0 (870..985) ----
-    if (f >= 870 && f < 985) {
-      const kicked = f >= 926;
-      const runU = clamp01((f - 880) / 46);
+    // ---- Beat 4: Kicker John Smith running up (f882..915), 4-phase physical kick (f916..938, impact f926) & 3-0 celebration (f940..985) ----
+    if (f >= 882 && f < 985) {
+      const runU = clamp01((f - 882) / 34);
+      const isKicking = f >= 916 && f <= 939;
+      const isCelebrating = f > 939;
+      const kp = clamp01((f - 916) / 22);
+      // From right-side 3/4 camera (+2.45, 1.12, -0.35), screen-right points toward the ball (0, -2.6) & goalposts (0, -13.2).
+      // John Smith approaches from behind-left of KICK_SPOT (-0.18, -1.55 -> -0.14, -2.28), facing +1 (screen-right toward ball & goalposts!)
+      const kx = -0.22 + runU * 0.07;
+      const kz = -1.65 - runU * 0.70;
+      const kickTilt = isKicking
+        ? (kp < 0.38 ? 6 * (kp / 0.38) : kp < 0.52 ? 6 - 14 * ((kp - 0.38) / 0.14) : -8 * (1 - clamp01((kp - 0.52) / 0.48)))
+        : isCelebrating ? -4 : 5;
       chars.push({
         okey: "john_smith_kick",
         outfit: PAT_KICKER,
-        x: 0.48 - runU * 0.22,
+        x: kx,
         y: 0,
-        z: -1.55 - runU * 0.75,
+        z: kz,
         scale: 1.0,
         shadow: true,
         fo: {
-          mode: kicked ? "stand" : "march",
-          pose: kicked ? "victory" : "default",
-          phase: q((t * 2.4) % 1, 16),
-          expr: blendExpr("stern", "grin", f, 945, 6),
-          facing: -1,
-          tilt: kicked ? -6 : 5,
+          mode: isKicking || isCelebrating ? "stand" : "march",
+          pose: isKicking ? "kick" : isCelebrating ? "victory" : "default",
+          kickPhase: isKicking ? q(kp, 32) : 0,
+          phase: q((t * 2.8) % 1, 16),
+          expr: isCelebrating ? blendExpr("stern", "grin", f, 942, 6) : "stern",
+          facing: isCelebrating ? 0 : 1,
+          yaw: isCelebrating ? turnAt(0.72, 0.0, f, 940, 10) : 0.72,
+          headYaw: isCelebrating ? turnAt(0.65, 0.0, f, 940, 10) : 0.65,
+          tilt: q(kickTilt, 8),
           seed: 41,
         },
       });
@@ -447,65 +484,55 @@ export const createCast = (root: THREE.Group) => {
     // ---- Beat 8: Press Scrum Reporters + Lonely Kicker John Smith (1430..TOTAL) ----
     if (f >= 1430) {
       const [PRX, , PRZ] = PRESS_ORIGIN;
-      // Reporters interviewing Henderson on tractor
-      for (let i = 0; i < 2; i++) {
-        const rx = i === 0 ? PRX - 0.62 : PRX + 1.38;
-        const rz = i === 0 ? PRZ + 1.05 : PRZ + 0.85;
-        chars.push({
-          okey: `reporter_${i}`,
-          outfit: i === 0 ? REPORTER : { ...REPORTER, jacket: "#36455a", hat: "cap", cap: "#252934" },
-          x: rx,
-          y: 0,
-          z: rz,
-          scale: 0.98,
-          shadow: true,
-          fo: {
-            mode: "stand",
-            pose: "rps",
-            phase: q((t * 1.4 + i * 0.3) % 1, 12),
-            expr: "shock",
-            facing: i === 0 ? 1 : -1,
-            seed: 81 + i,
-          },
-        });
-        fxList.push({
-          key: "reporter_mic_fx",
-          cw: 160,
-          ch: 220,
-          draw: fxMic,
-          x: i === 0 ? rx + 0.36 : rx - 0.36,
-          y: 1.28,
-          z: rz - 0.12,
-          w: 0.24,
-          h: 0.33,
-        });
+      // Reporters interviewing Henderson on tractor (cleanly in front of yellow brush & 100% inside 9:16 frame during B8_press)
+      if (f < 1545) {
+        for (let i = 0; i < 2; i++) {
+          const rx = i === 0 ? PRX - 1.02 : PRX + 0.92;
+          const rz = PRZ + 1.55;
+          chars.push({
+            okey: `reporter_${i}`,
+            outfit: i === 0 ? REPORTER : { ...REPORTER, jacket: "#36455a", hat: "beanie", cap: "#252934", beanieCuff: "#dce2ec" },
+            x: rx,
+            y: 0,
+            z: rz,
+            scale: 0.92,
+            shadow: true,
+            fo: {
+              mode: "stand",
+              pose: "rps",
+              phase: q((t * 1.4 + i * 0.3) % 1, 12),
+              expr: "shock",
+              facing: i === 0 ? 1 : -1,
+              seed: 81 + i,
+            },
+          });
+          fxList.push({
+            key: "reporter_mic_fx",
+            cw: 160,
+            ch: 220,
+            draw: fxMic,
+            x: i === 0 ? rx + 0.32 : rx - 0.32,
+            y: 1.22,
+            z: rz - 0.14,
+            w: 0.22,
+            h: 0.30,
+          });
+        }
       }
-      // Lonely kicker John Smith by bench holding the football (ignored by reporters!)
+      // Lonely kicker John Smith by bench holding the football (clearly visible behind-left, ignored by reporters!)
       chars.push({
         okey: "john_smith_lonely",
         outfit: PAT_KICKER,
-        x: PRX - 1.72,
+        x: PRX - 0.56,
         y: 0,
-        z: PRZ - 0.15,
-        scale: 0.98,
+        z: PRZ - 1.35,
+        scale: 0.94,
         shadow: true,
-        fo: { mode: "stand", pose: "default", expr: "deadpan", facing: 1, seed: 85 },
+        fo: { mode: "stand", pose: "hold_ball", expr: "deadpan", facing: 0, seed: 85 },
       });
       addSparks(fxList, f, 1480, [PRX - 0.9, 1.55, PRZ + 1.2], 0.95);
       addSparks(fxList, f, 1510, [PRX + 1.1, 1.60, PRZ + 1.0], 0.95);
-      if (f >= 1585) {
-        fxList.push({
-          key: "badge_jail",
-          cw: 512,
-          ch: 160,
-          draw: (p) => fxBadge(p, "THROW ME IN JAIL?", "#f2c12e", "#181a24"),
-          x: 0.35,
-          y: 2.18,
-          z: 9.5,
-          w: 1.06,
-          h: 0.33,
-        });
-      }
+
     }
 
     // ---- Automatic Living Neck & Eye Motion + Pool Rendering ----
@@ -523,7 +550,11 @@ export const createCast = (root: THREE.Group) => {
 
     chars.forEach((c, idx) => {
       const a = getActor(idx);
-      const d = cam.position.distanceTo(tmp.set(c.x, c.y + 1.0, c.z));
+      const targetParent = c.parent ?? root;
+      if (a.mesh.parent !== targetParent) targetParent.add(a.mesh);
+      tmp.set(c.x, c.y + 1.0, c.z);
+      if (c.parent) targetParent.localToWorld(tmp);
+      const d = cam.position.distanceTo(tmp);
       const [cw, ch, k] = tier(d);
       const mirror = c.mirror ?? false;
       const l2d = light2D(mirror);
@@ -539,10 +570,23 @@ export const createCast = (root: THREE.Group) => {
       a.r = pool.req(key, cw, ch, k, (p) => bodyFront(p, c.outfit, fo));
       a.mesh.position.set(c.x, c.y, c.z);
       a.mesh.scale.set(mirror ? -c.scale : c.scale, c.scale, 1);
-      a.mesh.rotation.set(0, Math.atan2(cam.position.x - c.x, cam.position.z - c.z), c.roll ?? 0);
+      if (c.parent && c.localYawMax !== undefined) {
+        camLocal.copy(cam.position);
+        targetParent.worldToLocal(camLocal);
+        const rawYaw = Math.atan2(camLocal.x - c.x, Math.max(0.25, camLocal.z - c.z));
+        const clampedYaw = THREE.MathUtils.clamp(rawYaw, -c.localYawMax, c.localYawMax);
+        a.mesh.rotation.set(0, clampedYaw, c.roll ?? 0);
+      } else {
+        const dxC = cam.position.x - c.x, dzC = cam.position.z - c.z;
+        const horizD = Math.hypot(dxC, dzC) || 0.001;
+        const elev = Math.atan2(cam.position.y - (c.y + 1.0), horizD);
+        const pitchComp = elev > 0.28 ? -THREE.MathUtils.clamp((elev - 0.28) * 0.55, 0, 0.35) : 0;
+        a.mesh.rotation.set(pitchComp, Math.atan2(dxC, dzC), c.roll ?? 0);
+      }
       a.mesh.castShadow = !!c.shadow;
+      a.mesh.receiveShadow = !c.parent;
       a.mesh.visible = true;
-      if (c.y < 0.08) addShadow(fxList, c.x, c.y, c.z, shotLight, c.scale);
+      if (!c.parent && c.y < 0.08) addShadow(fxList, c.x, c.y, c.z, shotLight, c.scale);
     });
     for (let i = chars.length; i < actors.length; i++) actors[i].mesh.visible = false;
 

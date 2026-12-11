@@ -37,70 +37,199 @@ const rng = (seed: number) => {
   };
 };
 
+const drawOctagon = (g: CanvasRenderingContext2D, cx: number, cy: number, r: number) => {
+  g.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4 + Math.PI / 8;
+    const x = cx + Math.sin(a) * r;
+    const y = cy + Math.cos(a) * r;
+    if (i === 0) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  }
+  g.closePath();
+};
+
 export const octagonCanvasTex = () =>
-  ctex("octagonCanvas", 1024, 1024, (g, w, h) => {
+  ctex("octagonCanvas", 2048, 2048, (g, w, h) => {
     const r = rng(23905);
-    g.fillStyle = "#cfd5de";
+    const cx = w / 2, cy = h / 2;
+
+    const bgGrad = g.createRadialGradient(cx, cy, 80, cx, cy, w * 0.52);
+    bgGrad.addColorStop(0, "#e1e6ee");
+    bgGrad.addColorStop(0.65, "#cfd6e0");
+    bgGrad.addColorStop(1, "#b4becc");
+    g.fillStyle = bgGrad;
     g.fillRect(0, 0, w, h);
 
-    // Woven MMA vinyl grain + subtle panel seams
-    for (let i = 0; i < 4000; i++) {
-      g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.08)" : "rgba(40,48,66,0.05)";
-      g.fillRect(r() * w, r() * h, 4 + r() * 14, 2 + r() * 4);
+    // Tight woven MMA vinyl crosshatch grain
+    for (let i = 0; i < 9500; i++) {
+      g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.09)" : "rgba(35,44,64,0.055)";
+      if (i % 2 === 0) g.fillRect(r() * w, r() * h, 6 + r() * 18, 2 + r() * 3);
+      else g.fillRect(r() * w, r() * h, 2 + r() * 3, 6 + r() * 18);
     }
-    g.strokeStyle = "rgba(70,80,104,0.20)";
-    g.lineWidth = 3;
-    for (let x = 128; x < w; x += 128) {
+
+    // Stitched vinyl panel seams + subtle grommet dots
+    g.strokeStyle = "rgba(60,72,96,0.24)";
+    g.lineWidth = 4;
+    for (let x = 256; x < w; x += 256) {
       g.beginPath();
       g.moveTo(x, 0);
       g.lineTo(x, h);
       g.stroke();
+      g.strokeStyle = "rgba(255,255,255,0.22)";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(x + 3, 0);
+      g.lineTo(x + 3, h);
+      g.stroke();
+      g.strokeStyle = "rgba(60,72,96,0.24)";
+      g.lineWidth = 4;
     }
 
-    // Center octagon graphic & fighter corner arcs
-    g.strokeStyle = "#3a455d";
-    g.lineWidth = 10;
-    g.beginPath();
-    g.arc(w / 2, h / 2, 165, 0, Math.PI * 2);
+    // Outer octagonal warning track & perimeter border
+    g.strokeStyle = "#263147";
+    g.lineWidth = 18;
+    drawOctagon(g, cx, cy, 835);
     g.stroke();
 
-    g.strokeStyle = "#c93b3b";
-    g.lineWidth = 14;
-    g.beginPath();
-    g.arc(w / 2, h / 2, 370, -0.55, 0.55);
+    g.strokeStyle = "rgba(185, 28, 28, 0.72)";
+    g.lineWidth = 12;
+    drawOctagon(g, cx, cy, 780);
     g.stroke();
 
-    g.strokeStyle = "#2b63c9";
-    g.lineWidth = 14;
+    // Center championship ring + inner UFC-style crest
+    g.strokeStyle = "#2b374f";
+    g.lineWidth = 18;
     g.beginPath();
-    g.arc(w / 2, h / 2, 370, Math.PI - 0.55, Math.PI + 0.55);
+    g.arc(cx, cy, 330, 0, Math.PI * 2);
     g.stroke();
 
-    // Subtle scuff marks near center
-    for (let i = 0; i < 65; i++) {
+    g.strokeStyle = "rgba(56, 70, 98, 0.35)";
+    g.lineWidth = 6;
+    g.beginPath();
+    g.arc(cx, cy, 290, 0, Math.PI * 2);
+    g.stroke();
+
+    // Subtle sponsor/arena floor watermark inside center ring
+    g.save();
+    g.fillStyle = "rgba(38, 49, 71, 0.20)";
+    g.font = "900 84px system-ui, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("LAS VEGAS", cx, cy - 34);
+    g.font = "800 44px system-ui, sans-serif";
+    g.fillText("2019", cx, cy + 44);
+    g.restore();
+
+    // Red & Blue fighter starting corner arcs
+    g.strokeStyle = "#c82333";
+    g.lineWidth = 28;
+    g.beginPath();
+    g.arc(cx, cy, 675, -0.46, 0.46);
+    g.stroke();
+
+    g.strokeStyle = "#1d56b8";
+    g.lineWidth = 28;
+    g.beginPath();
+    g.arc(cx, cy, 675, Math.PI - 0.46, Math.PI + 0.46);
+    g.stroke();
+
+    // Realistic fight-night scuff & skid marks near center
+    for (let i = 0; i < 140; i++) {
       const a = r() * Math.PI * 2;
-      const rad = 40 + r() * 260;
-      g.strokeStyle = "rgba(35,40,56,0.12)";
-      g.lineWidth = 2 + r() * 3;
+      const rad = 50 + r() * 520;
+      g.strokeStyle = r() > 0.3 ? "rgba(30,36,52,0.13)" : "rgba(95,60,45,0.08)";
+      g.lineWidth = 2 + r() * 5;
       g.beginPath();
-      g.moveTo(w / 2 + Math.cos(a) * rad, h / 2 + Math.sin(a) * rad);
-      g.lineTo(w / 2 + Math.cos(a) * rad + (r() - 0.5) * 28, h / 2 + Math.sin(a) * rad + (r() - 0.5) * 18);
+      const x0 = cx + Math.cos(a) * rad;
+      const y0 = cy + Math.sin(a) * rad;
+      g.moveTo(x0, y0);
+      g.lineTo(x0 + (r() - 0.5) * 48, y0 + (r() - 0.5) * 32);
       g.stroke();
     }
   });
 
+export const octagonBumpTex = () =>
+  ctex(
+    "octagonBump",
+    1024,
+    1024,
+    (g, w, h) => {
+      const r = rng(23906);
+      g.fillStyle = "#888888";
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 6500; i++) {
+        g.fillStyle = r() > 0.5 ? "#9c9c9c" : "#747474";
+        g.fillRect(r() * w, r() * h, 3 + r() * 6, 2);
+      }
+      g.fillStyle = "#3c3c3c";
+      for (let x = 128; x < w; x += 128) g.fillRect(x - 1, 0, 3, h);
+    },
+    false
+  );
+
+export const octagonRoughTex = () =>
+  ctex(
+    "octagonRough",
+    1024,
+    1024,
+    (g, w, h) => {
+      const r = rng(23907);
+      const gr = g.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, w * 0.5);
+      gr.addColorStop(0, "#9e9e9e"); // worn center slightly glossier under arena lights
+      gr.addColorStop(0.65, "#c4c4c4");
+      gr.addColorStop(1, "#d8d8d8");
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 120; i++) {
+        g.strokeStyle = r() > 0.5 ? "#888888" : "#dcdcdc";
+        g.lineWidth = 2 + r() * 4;
+        const x = w * 0.2 + r() * w * 0.6;
+        const y = h * 0.2 + r() * h * 0.6;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + (r() - 0.5) * 32, y + (r() - 0.5) * 20);
+        g.stroke();
+      }
+    },
+    false
+  );
+
 export const apronBannerTex = (label: string, accent = "#e11d48") =>
-  ctex(`apron_${label}_${accent}`, 512, 128, (g, w, h) => {
-    g.fillStyle = "#161b28";
+  ctex(`apron_${label}_${accent}`, 1024, 256, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#0e1320");
+    bg.addColorStop(0.5, "#192234");
+    bg.addColorStop(1, "#0b0f1a");
+    g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
+
+    // Subtle carbon diagonal weave
+    g.strokeStyle = "rgba(255,255,255,0.04)";
+    g.lineWidth = 3;
+    for (let x = -h; x < w + h; x += 24) {
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.lineTo(x + h, h);
+      g.stroke();
+    }
+
+    // Accent trim & silver metallic pinstripe
     g.fillStyle = accent;
-    g.fillRect(0, 0, w, 14);
-    g.fillRect(0, h - 14, w, 14);
+    g.fillRect(0, 0, w, 24);
+    g.fillRect(0, h - 24, w, 24);
+    g.fillStyle = "#cbd5e1";
+    g.fillRect(0, 26, w, 4);
+    g.fillRect(0, h - 30, w, 4);
+
     g.fillStyle = "#f8fafc";
-    g.font = "900 36px system-ui, sans-serif";
+    g.font = "900 70px system-ui, sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillText(label, w / 2, h / 2 + 2);
+    g.shadowColor = "rgba(0,0,0,0.65)";
+    g.shadowBlur = 10;
+    g.fillText(label, w / 2, h / 2 + 4);
+    g.shadowBlur = 0;
   });
 
 export const chainlinkTex = () =>
@@ -124,54 +253,98 @@ export const chainlinkTex = () =>
 export type JumbotronMode = "hook" | "vegas" | "timer15" | "record";
 
 export const jumbotronTex = (mode: JumbotronMode) =>
-  ctex(`jumbo_${mode}`, 512, 256, (g, w, h) => {
-    g.fillStyle = "#0e1526";
+  ctex(`jumbo_${mode}`, 1024, 512, (g, w, h) => {
+    const bg = g.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, w * 0.6);
+    bg.addColorStop(0, "#152340");
+    bg.addColorStop(1, "#070c18");
+    g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
 
-    // Subtle LED scanlines
-    g.fillStyle = "rgba(255,255,255,0.04)";
+    // Subtle LED pixel matrix scanlines + vertical subpixel bars
+    g.fillStyle = "rgba(255,255,255,0.035)";
     for (let y = 0; y < h; y += 8) g.fillRect(0, y, w, 2);
+    g.fillStyle = "rgba(0,0,0,0.20)";
+    for (let x = 0; x < w; x += 8) g.fillRect(x, 0, 2, h);
 
+    // Top live broadcast header bar
+    g.fillStyle = "rgba(15,23,42,0.88)";
+    g.fillRect(0, 0, w, 58);
+    g.fillStyle = "#ef4444";
+    g.fillRect(0, 56, w, 4);
+    g.beginPath();
+    g.arc(46, 29, 10, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#f8fafc";
+    g.font = "800 26px system-ui, sans-serif";
+    g.textAlign = "left";
+    g.textBaseline = "middle";
+    g.fillText("LIVE · UFC 239", 70, 30);
+    g.textAlign = "right";
+    g.fillStyle = "#facc15";
+    g.fillText("LAS VEGAS", w - 34, 30);
+
+    // Bottom ticker strip
+    g.fillStyle = "rgba(15,23,42,0.88)";
+    g.fillRect(0, h - 50, w, 50);
+    g.fillStyle = "#334155";
+    g.fillRect(0, h - 52, w, 3);
+    g.textAlign = "center";
+    g.fillStyle = "#94a3b8";
+    g.font = "700 22px system-ui, sans-serif";
+    g.fillText("T-MOBILE ARENA   •   WELTERWEIGHT BOUT   •   PAY-PER-VIEW", w / 2, h - 24);
+
+    // Main centerpiece readout with LED glow
     g.textAlign = "center";
     g.textBaseline = "middle";
     if (mode === "hook") {
       g.fillStyle = "#ef4444";
-      g.font = "900 34px system-ui, sans-serif";
-      g.fillText("UFC · LAS VEGAS", w / 2, 54);
+      g.font = "900 56px system-ui, sans-serif";
+      g.fillText("UFC · LAS VEGAS", w / 2, 134);
+      g.shadowColor = "rgba(255, 255, 255, 0.38)";
+      g.shadowBlur = 18;
       g.fillStyle = "#f8fafc";
-      g.font = "900 112px system-ui, sans-serif";
-      g.fillText("00:05", w / 2, 152);
+      g.font = "900 208px system-ui, sans-serif";
+      g.fillText("00:05", w / 2, 306);
+      g.shadowBlur = 0;
     } else if (mode === "vegas") {
       g.fillStyle = "#f59e0b";
-      g.font = "900 34px system-ui, sans-serif";
-      g.fillText("T-MOBILE ARENA", w / 2, 72);
+      g.font = "900 58px system-ui, sans-serif";
+      g.fillText("T-MOBILE ARENA", w / 2, 146);
+      g.shadowColor = "rgba(255,255,255,0.25)";
+      g.shadowBlur = 12;
       g.fillStyle = "#ffffff";
-      g.font = "900 44px system-ui, sans-serif";
-      g.fillText("JULY 6 · 2019", w / 2, 134);
-      g.fillStyle = "#94a3b8";
-      g.font = "800 28px system-ui, sans-serif";
-      g.fillText("ASKREN (19-0) vs MASVIDAL", w / 2, 198);
+      g.font = "900 80px system-ui, sans-serif";
+      g.fillText("JULY 6 · 2019", w / 2, 254);
+      g.shadowBlur = 0;
+      g.fillStyle = "#cbd5e1";
+      g.font = "800 46px system-ui, sans-serif";
+      g.fillText("ASKREN (19-0) vs MASVIDAL", w / 2, 362);
     } else if (mode === "timer15") {
       g.fillStyle = "#38bdf8";
-      g.font = "900 34px system-ui, sans-serif";
-      g.fillText("SCHEDULED 3 ROUNDS", w / 2, 58);
+      g.font = "900 54px system-ui, sans-serif";
+      g.fillText("SCHEDULED 3 ROUNDS", w / 2, 136);
+      g.shadowColor = "rgba(56, 189, 248, 0.30)";
+      g.shadowBlur = 16;
       g.fillStyle = "#e2e8f0";
-      g.font = "900 104px system-ui, sans-serif";
-      g.fillText("15:00", w / 2, 154);
-      // Red diagonal strike-through
+      g.font = "900 194px system-ui, sans-serif";
+      g.fillText("15:00", w / 2, 304);
+      g.shadowBlur = 0;
       g.strokeStyle = "#ef4444";
-      g.lineWidth = 14;
+      g.lineWidth = 22;
       g.beginPath();
-      g.moveTo(96, 198);
-      g.lineTo(416, 108);
+      g.moveTo(190, 392);
+      g.lineTo(834, 210);
       g.stroke();
     } else {
       g.fillStyle = "#facc15";
-      g.font = "900 34px system-ui, sans-serif";
-      g.fillText("FASTEST UFC KO RECORD", w / 2, 54);
+      g.font = "900 54px system-ui, sans-serif";
+      g.fillText("FASTEST UFC KO RECORD", w / 2, 134);
+      g.shadowColor = "rgba(34, 197, 94, 0.45)";
+      g.shadowBlur = 18;
       g.fillStyle = "#22c55e";
-      g.font = "900 108px system-ui, sans-serif";
-      g.fillText("00:05", w / 2, 154);
+      g.font = "900 202px system-ui, sans-serif";
+      g.fillText("00:05", w / 2, 306);
+      g.shadowBlur = 0;
     }
   });
 
@@ -232,25 +405,90 @@ export const doorHazardTex = () =>
   });
 
 export const crowdTierTex = () =>
-  ctex("crowdTier", 512, 256, (g, w, h) => {
+  ctex("crowdTier", 1024, 512, (g, w, h) => {
     const r = rng(7741);
-    g.fillStyle = "#2b3652";
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#1c243a");
+    bg.addColorStop(1, "#2a3552");
+    g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
-    const cols = ["#5c6986", "#6d7b9b", "#4b5773", "#856774", "#637994"];
-    for (let row = 0; row < 6; row++) {
-      const y = 32 + row * 38;
-      g.fillStyle = "rgba(18,24,42,0.50)";
-      g.fillRect(0, y + 16, w, 12);
-      for (let x = 14; x < w; x += 26) {
-        const col = cols[Math.floor(r() * cols.length)];
-        g.fillStyle = col;
+
+    const shirts = [
+      "#4e6288", "#8f3d4c", "#3e708e", "#a36a3c", "#64588a",
+      "#3d7a64", "#c2414b", "#3b82b6", "#b88a3e", "#5b6478",
+    ];
+    const skins = ["#e8ccb4", "#d6ae8e", "#f1dcc8", "#a87958"];
+
+    const rows = 10;
+    const rowH = h / rows;
+    for (let row = 0; row < rows; row++) {
+      const y = 26 + row * rowH;
+      // Stepped concrete riser + seat backs
+      g.fillStyle = "rgba(12,16,28,0.62)";
+      g.fillRect(0, y + 14, w, 16);
+      g.fillStyle = "rgba(65,78,108,0.28)";
+      g.fillRect(0, y + 12, w, 3);
+
+      for (let x = 14; x < w; x += 24) {
+        // Leave vertical stadium aisle stairways every 256px
+        if (x % 256 < 28) continue;
+        const jx = x + (r() - 0.5) * 6;
+        const jy = y + (r() - 0.5) * 4;
+        const shirt = shirts[Math.floor(r() * shirts.length)];
+        const skin = skins[Math.floor(r() * skins.length)];
+
+        // Torso / hoodie
+        g.fillStyle = shirt;
         g.beginPath();
-        g.arc(x + (r() - 0.5) * 6, y, 9, 0, Math.PI * 2);
+        g.roundRect(jx - 9, jy + 5, 18, 22, 6);
         g.fill();
-        g.fillRect(x - 9, y + 7, 18, 18);
+
+        // Occasional raised cheering arms
+        if (r() > 0.62) {
+          g.strokeStyle = shirt;
+          g.lineWidth = 4;
+          g.beginPath();
+          g.moveTo(jx - 7, jy + 8);
+          g.lineTo(jx - 13, jy - 6);
+          if (r() > 0.45) {
+            g.moveTo(jx + 7, jy + 8);
+            g.lineTo(jx + 13, jy - 7);
+          }
+          g.stroke();
+        }
+
+        // Head
+        g.fillStyle = skin;
+        g.beginPath();
+        g.arc(jx, jy - 2, 7.5, 0, Math.PI * 2);
+        g.fill();
+
+        // Dark hair cap
+        g.fillStyle = r() > 0.3 ? "#1e2230" : "#5b4132";
+        g.beginPath();
+        g.arc(jx, jy - 4, 7.5, Math.PI, Math.PI * 2);
+        g.fill();
+
+        // Tiny glowing phone screen held up by some spectators
+        if (r() > 0.90) {
+          g.fillStyle = "#bae6fd";
+          g.fillRect(jx + 8, jy - 10, 4, 6);
+        }
       }
     }
-    g.fillStyle = "rgba(212,220,235,0.16)";
+
+    // Lit aisle stair steps every 256px
+    for (let ax = 0; ax < w; ax += 256) {
+      g.fillStyle = "rgba(18,22,36,0.75)";
+      g.fillRect(ax, 0, 26, h);
+      g.fillStyle = "rgba(250,204,21,0.55)";
+      for (let sy = 14; sy < h; sy += rowH * 0.5) {
+        g.fillRect(ax + 2, sy, 22, 2);
+      }
+    }
+
+    // Soft atmospheric arena haze so backdrop stays behind foreground action
+    g.fillStyle = "rgba(195,210,235,0.12)";
     g.fillRect(0, 0, w, h);
   });
 

@@ -22,6 +22,9 @@ export type Outfit = {
   shirtless?: boolean; trunks?: string; trunksTrim?: string; gloves?: string; slippers?: string; belly?: number; bowtie?: boolean;
   sunglasses?: boolean; sunglassesDrop?: number; stripes?: boolean; headset?: boolean; jerseyNum?: string; lanyard?: boolean;
   collar?: string; hairTufts?: string; plaid?: string; capPanel?: string;
+  helmetStripe?: [string, string]; facemask?: string;
+  jerseyStripe?: [string, string]; jerseyOutline?: string;
+  beanieCuff?: string; noButtons?: boolean;
 };
 type P2 = [number, number];
 
@@ -261,7 +264,7 @@ export const thickAngle = (light: number) => Math.atan2(-Math.sin(light) + 0.8, 
 const DEF_LIGHT = rad(-120);
 
 // ---------------- faces ----------------
-export type Expr = "neutral" | "stern" | "deadpan" | "grin" | "laugh" | "whistle" | "nervous" | "shock" | "relief" | "relief_open" | "dazed"
+export type Expr = "neutral" | "stern" | "deadpan" | "deadpan_talk" | "grin" | "laugh" | "whistle" | "nervous" | "shock" | "relief" | "relief_open" | "dazed"
   | "pained" | "smile" | "smile_closed" | "lick" | "stare" | "xx" | "exhausted";
 /** Animated transition between two expressions: brows lead, mouth follows, eye-shape switch hides in a blink + subtle head bounce */
 export type ExprBlend = { from: Expr; to: Expr; t: number };
@@ -274,6 +277,7 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   neutral: { eye: ["wide", "wide"], brow: [-1, -2], mouth: "dash" },
   stern: { eye: ["angry", "angry"], brow: [3.5, -2.5], mouth: "frown" },
   deadpan: { eye: ["deadpan", "deadpan"], brow: [0, 0], mouth: "dash" },
+  deadpan_talk: { eye: ["deadpan", "deadpan"], brow: [0, 0], mouth: "o" },
   grin: { eye: ["happy", "happy"], brow: [-3, -3], mouth: "grin" },
   laugh: { eye: ["squeeze", "squeeze"], brow: [-4, -4], mouth: "laugh" },
   whistle: { eye: ["dash", "dash"], brow: [-2, -4], mouth: "o" },
@@ -618,6 +622,67 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
         p.ell(px, py, 30 * u, 0.042 * HH, shade(col, 0.8), ow * 0.85, 0, 180, deg);
       }
     }
+  } else if (o.hat === "helmet") {
+    // 1982 NFL Football Helmet: white shell + 3-stripe center crown + cheek guards + chin strap + facemask
+    const cut = crown + 0.34 * HH;
+    const keep = (x: number, y: number) => y < cut || (Math.abs(x - cx) > 0.36 * W && y < hc + 0.24 * H.b);
+    const n = hp.length, startIdx = Math.max(0, hp.findIndex(([x, y], i) => keep(x, y) && !keep(hp[(i + n - 1) % n][0], hp[(i + n - 1) % n][1])));
+    const arc = [...hp.slice(startIdx), ...hp.slice(0, startIdx)].filter(([x, y]) => keep(x, y))
+      .map(([x, y]) => [cx + (x - cx) * 1.07, hc + (y - hc) * 1.07] as P2);
+    if (arc.length >= 3) {
+      const col = o.cap ?? "#f4f6f9";
+      p.shadedFill(arc, col, mul(col, SH_FELT), light, H.a, 0.32);
+      if (o.helmetStripe) {
+        const [outerC, centerC] = o.helmetStripe;
+        const sx = cx + (facing || 0) * 0.14 * H.a;
+        p.clip(arc, () => {
+          p.band([[sx - 6.5 * u, crown - 12 * u], [sx - 6.5 * u, cut + 4 * u]], outerC, 3.2 * u, 0);
+          p.band([[sx + 6.5 * u, crown - 12 * u], [sx + 6.5 * u, cut + 4 * u]], outerC, 3.2 * u, 0);
+          p.band([[sx, crown - 12 * u], [sx, cut + 4 * u]], centerC, 4.2 * u, 0);
+        });
+      }
+      p.poly(arc, null, ow);
+      // Ear holes on helmet sides
+      for (const sd of [-1, 1]) {
+        p.dot(cx + sd * 0.45 * W, hc + 0.04 * H.b, 3.0 * u, INK);
+      }
+    }
+    // Chin strap curving cleanly under jaw
+    p.arc(cx, hc + 0.52 * H.b, 0.42 * W, 0.28 * H.b, 18, 162, 2.6 * u, "#e8edf4");
+    // 1982 NFL curved facemask bars (below eyes so facial expression stays 100% clear)
+    const fm = o.facemask ?? "#dce2ec";
+    for (const [dy, rx, ry] of [[0.14, 0.44, 0.16], [0.29, 0.41, 0.17]] as const) {
+      p.arc(cx, hc + dy * H.b, rx * W, ry * H.b, 18, 162, 4.4 * u, INK);
+      p.arc(cx, hc + dy * H.b, rx * W, ry * H.b, 18, 162, 2.4 * u, fm);
+    }
+    // Short vertical facemask connector struts on sides
+    for (const sd of [-1, 1]) {
+      const fx = cx + sd * 0.34 * W;
+      p.stroke([[fx, hc + 0.22 * H.b], [fx, hc + 0.40 * H.b]], 3.6 * u, INK);
+      p.stroke([[fx, hc + 0.22 * H.b], [fx, hc + 0.40 * H.b]], 1.8 * u, fm);
+    }
+  } else if (o.hat === "beanie") {
+    // Winter knit beanie with folded ribbed cuff & soft pom-pom
+    const cut = crown + 0.28 * HH;
+    const keep = (_x: number, y: number) => y < cut;
+    const n = hp.length, startIdx = Math.max(0, hp.findIndex(([x, y], i) => keep(x, y) && !keep(hp[(i + n - 1) % n][0], hp[(i + n - 1) % n][1])));
+    const arc = [...hp.slice(startIdx), ...hp.slice(0, startIdx)].filter(([x, y]) => keep(x, y))
+      .map(([x, y]) => [cx + (x - cx) * 1.05, hc + (y - hc) * 1.05] as P2);
+    const col = o.cap ?? "#252934";
+    const cuffCol = o.beanieCuff ?? o.capPanel ?? shade(col, 0.82);
+    // Pom-pom on crown
+    p.ell(cx + (facing || 0) * 4 * u, crown - 7 * u, 9.5 * u, 8.5 * u, cuffCol, ow * 0.8);
+    if (arc.length >= 3) {
+      p.shadedFill(arc, col, mul(col, SH_FELT), light, H.a, 0.35);
+      p.poly(arc, null, ow);
+    }
+    // Folded ribbed cuff band
+    const cuffY = cut - 3 * u;
+    p.ell(cx, cuffY, 0.51 * W, 9.5 * u, cuffCol, ow * 0.85);
+    for (let rx = -3; rx <= 3; rx++) {
+      const ribX = cx + rx * 12 * u + (facing || 0) * 3 * u;
+      p.stroke([[ribX, cuffY - 6.5 * u], [ribX, cuffY + 6.5 * u]], 1.4 * u, shade(cuffCol, 0.72));
+    }
   } else if (o.hat === "souwester") {
     // rain hat: tall soft dome over a wide brim that is thin at the sides and deepest at the front
     const y0 = hc - 0.38 * HH;
@@ -675,7 +740,7 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
   old: { a: 118, torso: 1.0, legs: 1.2, tw: 0.78 },
 };
 
-export type FrontPose = "default" | "guard" | "punchL" | "punchR" | "ballet" | "mummy" | "victory" | "count" | "crossleg" | "film" | "signal" | "hold_sign" | "rps";
+export type FrontPose = "default" | "guard" | "punchL" | "punchR" | "ballet" | "mummy" | "victory" | "count" | "crossleg" | "film" | "signal" | "hold_sign" | "rps" | "steer" | "kick" | "hold_ball";
 export type FrontOpts = {
   phase?: number; expr?: Expr | ExprBlend; mode?: "march" | "stroll" | "stand" | "sit" | "fall"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
@@ -683,7 +748,7 @@ export type FrontOpts = {
   light?: number; facing?: -1 | 0 | 1; seed?: number;
   /** continuous body/head yaw in [-1, 1] for cylindrical clothing/hat wrap (0 = front) */
   yaw?: number; headYaw?: number;
-  pose?: FrontPose; punch?: number;
+  pose?: FrontPose; punch?: number; kickPhase?: number;
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
@@ -693,7 +758,7 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
-    light = DEF_LIGHT, facing = 0, seed = 1, yaw = facing * 0.35, headYaw, pose = "default", punch = 1 } = opts;
+    light = DEF_LIGHT, facing = 0, seed = 1, yaw = facing * 0.35, headYaw, pose = "default", punch = 1, kickPhase = 0 } = opts;
   const hy = clamp(headYaw ?? facing, -1, 1);
   const hWrapS = Math.sin(hy * 1.15), hWrapC = Math.max(0.62, Math.cos(hy * 0.85));
   const wrapS = Math.sin(clamp(yaw, -1, 1) * 1.15);
@@ -703,7 +768,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
   // body bob 5 % (march) / 3 % (stroll) of the height, lowest at contact (phase 0 and 0.5)
   const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : 0;
-  const torsoBot = mode === "sit" || pose === "crossleg" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
+  const torsoBot = mode === "sit" && pose === "steer" ? sole - 2 * u : mode === "sit" || pose === "crossleg" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u;
   const legCol = o.shirtless ? mul(skin, [0.92, 0.85, 0.84]) : mix(o.pants, INK, 0.55);
@@ -722,12 +787,60 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   };
   // ---- legs + feet (not rotated) ----
   p.rot = null;
-  if (pose === "crossleg") {
+  if (pose === "kick") {
+    // 4-phase physical field-goal kick: wind-up (0..0.38) -> impact (0.38..0.50) -> high follow-through (0.50..0.85) -> plant (0.85..1)
+    const dir = facing === 0 ? 1 : facing;
+    const kp = clamp(kickPhase, 0, 1);
+    // Plant leg firmly planted slightly behind/beside ball
+    const phX = 300 - dir * 13 * u, pfX = 300 - dir * 16 * u, pfY = sole - 4 * u;
+    const pk: P2 = [(phX + pfX) * 0.5 + dir * 4 * u, (hipY + pfY) * 0.5];
+    p.stroke(curve([phX, hipY], pk, [pfX, pfY]), legW, legCol);
+    drawFoot([pfX - dir * 2 * u, pfY], [pfX + dir * 13 * u, pfY + 0.5 * u], dir);
+    // Kicking leg trajectory
+    let fx: number, fy: number, kx: number, ky: number;
+    if (kp < 0.38) {
+      // Wind-up: swing kicking foot backward & bend knee
+      const u1 = kp / 0.38;
+      const e = u1 * u1 * (3 - 2 * u1);
+      fx = 300 + dir * (16 - 86 * e) * u;
+      fy = sole - (4 + 58 * e) * u;
+      kx = 300 + dir * (16 - 24 * e) * u;
+      ky = (hipY + fy) * 0.5 + 8 * u;
+    } else if (kp < 0.52) {
+      // Impact snap: whip leg forward to strike football at kp ~ 0.46
+      const u2 = (kp - 0.38) / 0.14;
+      const e = u2 * u2 * (3 - 2 * u2);
+      fx = 300 + dir * (-70 + 126 * e) * u;
+      fy = sole - (62 - 46 * e) * u;
+      kx = (300 + dir * 14 * u + fx) * 0.5 + dir * 6 * u;
+      ky = (hipY + fy) * 0.5 + 4 * u;
+    } else if (kp < 0.85) {
+      // Follow-through: swing leg high toward goalposts!
+      const u3 = (kp - 0.52) / 0.33;
+      const e = 1 - (1 - u3) * (1 - u3);
+      fx = 300 + dir * (56 + 18 * e) * u;
+      fy = sole - (16 + 78 * e) * u;
+      kx = (300 + dir * 14 * u + fx) * 0.5 + dir * 4 * u;
+      ky = (hipY + fy) * 0.5 - 4 * u;
+    } else {
+      // Recovery back to ground
+      const u4 = (kp - 0.85) / 0.15;
+      const e = u4 * u4 * (3 - 2 * u4);
+      fx = 300 + dir * (74 - 56 * e) * u;
+      fy = sole - (94 - 90 * e) * u;
+      kx = (300 + dir * 14 * u + fx) * 0.5 + dir * 4 * u;
+      ky = (hipY + fy) * 0.5;
+    }
+    p.stroke(curve([300 + dir * 14 * u, hipY], [kx, ky], [fx, fy]), legW, legCol);
+    drawFoot([fx - dir * 3 * u, fy], [fx + dir * 13 * u, fy - (kp >= 0.45 && kp < 0.85 ? 6 : 0) * u], dir);
+  } else if (pose === "crossleg") {
     for (const side of [-1, 1]) {
       const h: P2 = [300 + side * 14 * u, hipY], k: P2 = [300 + side * 46 * u, hipY + 0.08 * HH], f: P2 = [300 - side * 14 * u, sole - 6 * u];
       p.stroke(curve(h, k, f), legW, legCol);
       drawFoot([f[0] - side * 2 * u, f[1]], [f[0] + side * 10 * u, f[1] - 2 * u], side);
     }
+  } else if (mode === "sit" && pose === "steer") {
+    // Seated driving lower body (lap fold, rounded thighs/knees & bent shins) is rendered over torsoBot below
   } else if (mode === "sit") {
     for (const side of [-1, 1]) {
       const h: P2 = [300 + side * 15 * u, hipY], k: P2 = [300 + side * 36 * u, hipY + 0.2 * HH], f: P2 = [300 + side * 44 * u, sole - 8 * u];
@@ -868,6 +981,24 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const thrust = Math.abs(Math.sin(two * phase)) * 18 * u;
     arms.push({ pts: hang(-1, 0), front: false });
     arms.push({ pts: [S1, [S1[0] + dir * 18 * u, S1[1] + 0.26 * HH], [S1[0] + dir * (38 * u + thrust), S1[1] + 0.14 * HH]], front: true });
+  } else if (pose === "kick") {
+    // Dynamic kicker balance arms spread outward & counter-swinging with the kick
+    const dir = facing === 0 ? 1 : facing;
+    const kp = clamp(kickPhase, 0, 1);
+    const liftK = Math.sin(kp * Math.PI) * 0.24 * HH;
+    const S0 = sh(-dir), S1 = sh(dir);
+    arms.push({ pts: [S0, [tcx - dir * (1.15 * T.a + 14 * u), S0[1] + 0.12 * HH - liftK * 0.5], [tcx - dir * (1.28 * T.a + 24 * u), S0[1] - 0.04 * HH - liftK]], front: false });
+    arms.push({ pts: [S1, [tcx + dir * (1.12 * T.a + 12 * u), S1[1] + 0.20 * HH - liftK * 0.3], [tcx + dir * (1.24 * T.a + 20 * u), S1[1] + 0.06 * HH - liftK * 0.6]], front: true });
+  } else if (pose === "hold_ball") {
+    // Both arms wrap inward & forward around a held football at chest/belly height
+    for (const side of [-1, 1]) {
+      const S = sh(side);
+      const elb: P2 = [tcx + side * (1.02 * T.a + 12 * u), S[1] + 0.28 * HH];
+      const hand: P2 = [tcx + side * 26 * u, S[1] + 0.42 * HH];
+      arms.push({ pts: [S, elb, hand], front: true });
+    }
+  } else if (pose === "steer") {
+    // 3D stick-arms gripping the tractor steering wheel rim are rendered in build.ts driverArms3D
   } else if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
   else {
@@ -966,14 +1097,35 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
           p.band([[bx, chin - 0.1 * HH], [bx, torsoBot + 0.1 * HH]], "#181a24", 7.5 * u, 0);
         }
       }
+      if (o.jerseyStripe) {
+        const [outerS, innerS] = o.jerseyStripe;
+        for (const sd of [-1, 1]) {
+          const sx0 = tcx + sd * 0.55 * T.a, sx1 = tcx + sd * 1.18 * T.a;
+          const sy0 = chin + 0.04 * HH, sy1 = chin + 0.24 * HH;
+          p.band([[sx0, sy0], [sx1, sy1]], outerS, 9.5 * u, 0);
+          p.band([[sx0, sy0], [sx1, sy1]], innerS, 4.2 * u, 0);
+        }
+      }
       if (o.jerseyNum) {
         const g = p.g;
         g.save();
-        g.fillStyle = o.buttons ?? "#f2c12e";
+        if (p.rot) {
+          g.translate(p.rot[1], p.rot[2]);
+          g.rotate(p.rot[0]);
+          g.translate(-p.rot[1], -p.rot[2]);
+        }
         g.font = `900 ${Math.round(34 * u)}px system-ui, sans-serif`;
         g.textAlign = "center";
         g.textBaseline = "middle";
-        g.fillText(o.jerseyNum, tcx + wrapS * 0.35 * T.a, tcy + 2 * u);
+        const nx = tcx + wrapS * 0.35 * T.a, ny = tcy + 2 * u;
+        if (o.jerseyOutline) {
+          g.lineJoin = "round";
+          g.lineWidth = 5.5 * u;
+          g.strokeStyle = o.jerseyOutline;
+          g.strokeText(o.jerseyNum, nx, ny);
+        }
+        g.fillStyle = o.buttons ?? "#f2c12e";
+        g.fillText(o.jerseyNum, nx, ny);
         g.restore();
       }
       if (o.lanyard) {
@@ -982,7 +1134,10 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.poly([[lx - 8 * u, ly - 10 * u], [lx + 8 * u, ly - 10 * u], [lx + 8 * u, ly + 10 * u], [lx - 8 * u, ly + 10 * u]], "#ffffff", 2 * u);
         p.poly([[lx - 6 * u, ly - 8 * u], [lx + 6 * u, ly - 8 * u], [lx + 6 * u, ly - 2 * u], [lx - 6 * u, ly - 2 * u]], "#c82832", 0);
       }
-      if (!o.shirtless && !o.stripes && !o.jerseyNum) {
+      if (o.noButtons && !o.shirtless && !o.stripes && !o.jerseyNum) {
+        const zx = tcx + wrapS * 0.45 * T.a;
+        p.stroke([[zx, chin + 0.14 * HH], [zx, torsoBot - 0.04 * HH]], 2.0 * u, shade(o.jacket, 0.55));
+      } else if (!o.shirtless && !o.stripes && !o.jerseyNum) {
         for (let i = 0; i < 4; i++) {
           const y = chin + 0.12 * HH + i * 0.2 * HH;
           if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
@@ -1004,6 +1159,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     }
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
     p.inkRing(tp, ow, thick);
+  }
+  if (mode === "sit" && pose === "steer") {
+    // Upper-body terminates cleanly at waist/pelvis seam (3D L-pose thighs, knees, shins & boots are rendered in build.ts driverLegs3D)
+    const creaseY = torsoBot - 0.12 * HH;
+    p.arc(tcx, creaseY, T.a * 0.88, 6.0 * u, 15, 165, 2.2 * u, INK);
   }
   // in front of the body: hands holding props
   for (const a of arms) if (a.front) {

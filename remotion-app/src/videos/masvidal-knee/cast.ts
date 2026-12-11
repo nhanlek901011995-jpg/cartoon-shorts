@@ -171,9 +171,9 @@ const WRESTLER_RED: Outfit = {
   ...MASVIDAL, beard: undefined, trunks: "#b91c1c", hair: "#3b2c24",
 };
 const RING_GIRL: Outfit = {
-  jacket: "#dc2626", pants: "#18181b", boots: "#11131a",
-  hat: "hair", hair: "#eab308", dress: "#dc2626",
-  skin: "#f8f9fc", build: "adult", belly: 0.92,
+  jacket: "#181b24", pants: "#181b24", boots: "#181b24",
+  hat: "longHair", hair: "#f0be49",
+  skin: "#f8f9fc", ringGirl: true, build: "adult", belly: 0.86,
 };
 
 const blendExpr = (from: Expr, to: Expr, f: number, f0: number, dur = 6): Expr | ExprBlend =>
@@ -301,33 +301,34 @@ export const createCast = (root: THREE.Group) => {
       const isDive = f >= 368;
       const diveU = clamp01((f - 368) / 24);
       const grabU = clamp01((f - 390) / 22);
-      const askX = isDive ? -1.45 + 0.62 * diveU : -1.45;
+      const askX = isDive ? -1.45 + 0.76 * diveU : -1.45;
       const askY = isDive ? MAT_Y - 0.10 * diveU - 0.08 * grabU : MAT_Y;
       const askExpr: Expr | ExprBlend = isDive
         ? blendExpr("grin", "stern", f, 368, 6)
         : talk ? "laugh" : "grin";
       chars.push({
         okey: "askren", outfit: ASKREN,
-        x: askX, y: askY, z: 0.18, scale: 0.96,
+        x: askX, y: askY, z: 0.28, scale: 0.96,
+        roll: f >= 384 ? -0.16 * grabU : 0,
         fo: {
           expr: askExpr,
           mode: isDive && diveU < 0.95 ? "march" : "stand",
           phase: isDive ? (f / 14) % 1 : 0,
           pose: f >= 384 ? "legGrab" : isDive ? "crouchDive" : f >= 295 && f < 355 ? "victory" : "guard",
-          facing: 1, tilt: f >= 384 ? 42 : isDive ? 28 : 0, seed: 22,
+          facing: 1, tilt: f >= 384 ? 24 : isDive ? 20 : 0, seed: 22,
         },
         shadow: true,
       });
       if (f >= 355) {
         chars.push({
           okey: "rival_demo", outfit: WRESTLER_RED,
-          x: -0.18, y: MAT_Y + 0.14 * grabU, z: 0.12, scale: 0.96,
+          x: -0.18, y: MAT_Y + 0.14 * grabU, z: 0.02, scale: 0.96,
           roll: -0.24 * grabU,
           fo: {
             expr: f >= 390 ? "shock" : "stern",
             mode: "stand",
             pose: f >= 390 ? "signal" : "guard",
-            facing: -1, tilt: -14 * grabU, seed: 64,
+            facing: -1, tilt: 0, seed: 64,
           },
           shadow: true,
         });
@@ -399,8 +400,8 @@ export const createCast = (root: THREE.Group) => {
         });
         fxList.push({
           key: "sign_round1", cw: 512, ch: 160,
-          draw: (p) => fxBadge(p, "ROUND 1", "#111827", "#facc15"),
-          x: rgX, y: MAT_Y + 2.08, z: 0.75, w: 1.15, h: 0.42,
+          draw: (p) => fxBadge(p, "ROUND 1", "#f8fafc", "#111827"),
+          x: rgX, y: MAT_Y + 2.02, z: 0.75, w: 1.15, h: 0.42,
         });
       }
 

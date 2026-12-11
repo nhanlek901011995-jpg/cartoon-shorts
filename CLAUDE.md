@@ -61,3 +61,11 @@ Before answering any message, modifying files, or running commands in this works
 - **Automated Gates**:
   1. Run `python scripts/tighten_voice.py --check-script` **before** generating TTS (exits non-zero if spoken words > 185).
   2. `tighten_voice.py` enforces `MAX_DURATION = 60.0` (`MAX_GAP_PUNCT = 0.25`, `TEMPO = 1.05`) and fails if tightened voice exceeds `60.0 s` — trim `ScriptTTS.txt` and regenerate TTS rather than pushing `atempo`.
+
+### 6. Canonical 3D Character Standard (`ToonCharacter3D`)
+- **Single Source of Truth**: All new 3D animated shorts MUST import and reuse `<ToonCharacter3D />` from `remotion-app/src/videos/_shared/toon-character` (`core.ts`, `expressions.ts`, `outfits.ts`, `hairAndHats.tsx`, `ToonCharacter3D.tsx`) instead of building new head/torso primitives from scratch.
+- **Locked Visual Identity (v6 Standard)**:
+  - Hand-warped organic 3D head (`evalHeadPoint`) + plump capsule torso + slight A-stance legs.
+  - Bright 2-tone flat cel-shading (`#FFFFFF` head with light shadow, vibrant outfit colors) and calligraphic variable-thickness Inverted Hull outlines (`#251d20`).
+  - Independent 360° head/torso rotation (`bodyYaw`, `torsoYaw`, `headYaw`, `headPitch`, `headRoll`) with surface-fitted hair, hats, and 3D glasses (zero clipping/floating at 3/4 and 90°).
+- **Extending for New Shorts**: To add a new hairstyle/hat, outfit, or expression for a future episode, add a preset in `hairAndHats.tsx`, `outfits.ts`, or `expressions.ts` rather than duplicating the base character mesh.

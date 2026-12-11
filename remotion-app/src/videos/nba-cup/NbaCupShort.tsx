@@ -141,7 +141,10 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   const f = useCurrentFrame();
   const { camera, scene, gl } = useThree();
   const world = useMemo(() => new World(kit), [kit]);
-  useEffect(() => attachRoomEnv(gl as THREE.WebGLRenderer, scene, 0.55), [gl, scene]);
+  useEffect(() => {
+    const cleanup = attachRoomEnv(gl as THREE.WebGLRenderer, scene, 0.55);
+    return () => cleanup();
+  }, [gl, scene]);
   const target = useMemo(() => new THREE.Vector3(), []);
   const on = useMemo(toggles, []);
   const fx = useMemo(
@@ -221,7 +224,11 @@ export const NbaCupShort: React.FC<{ subtitles?: boolean }> = ({ subtitles }) =>
       {layersAt(f).map((l, i) => (
         <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />
       ))}
-      {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
+      {flash > 0 && (
+        <AbsoluteFill style={{
+          background: `radial-gradient(circle at center, rgba(255,255,255,${flash}) 0%, rgba(255,210,120,0.25) 55%, transparent 100%)`,
+        }} />
+      )}
       {showSubs && <NbaCupSubtitles />}
     </AbsoluteFill>
   );

@@ -23,11 +23,22 @@ import {
   tvScreenTex,
   monopolyIceTex,
   bonusCheckTex,
+  cashStackTex,
+  vegasHeaderTex,
+  ribbonBoardTex,
+  briefcaseLidTex,
+  briefcaseInnerLidTex,
+  cashBundleTopTex,
+  cashBundleSideTex,
+  briefcaseShellTex,
+  loungePosterTex,
+  vipLoungeSignTex,
+  popcornTex,
 } from "./paint";
 import { twoTone } from "./shade";
 import { NOINK } from "./ink";
 import { pbrWood, pbrConcrete, pbrMetal, pbrCarpet, pbrPlaster } from "../_shared/pbr";
-import { makeContactShadow, makeLightShaft, makeDustMotes } from "../_shared/dressing";
+import { makeContactShadow, makeLightShaft, makeDustMotes, makeBraidedRug } from "../_shared/dressing";
 
 export type Kit = Record<string, THREE.Object3D>;
 export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -143,7 +154,13 @@ function fitGlb(src: THREE.Object3D, targetH: number, centerY: boolean): THREE.G
 
 function makeBasketball(radius = 0.145): THREE.Group {
   const g = new THREE.Group();
-  const ballMat = new THREE.MeshPhongMaterial({ color: "#e85d1a", specular: "#ffbe8f", shininess: 48 });
+  const ballMat = new THREE.MeshPhongMaterial({
+    color: "#f26622",
+    specular: "#ffc899",
+    shininess: 52,
+    emissive: "#4a1602",
+    emissiveIntensity: 0.35,
+  });
   const seamMat = new THREE.MeshPhongMaterial({ color: "#191c24", specular: "#4a5164", shininess: 30 });
   const sph = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 18), ballMat);
   sph.castShadow = true;
@@ -187,19 +204,23 @@ export type ArenaRig = {
   courtTexs: [THREE.CanvasTexture, THREE.CanvasTexture, THREE.CanvasTexture];
   courtPhong: THREE.MeshPhongMaterial;
   boardMat: THREE.MeshBasicMaterial;
+  boardGroup: THREE.Group;
   boardTexs: Record<"nov" | "cup" | "up30" | "vegas", THREE.CanvasTexture>;
   briefcaseGroup: THREE.Group;
   briefcaseLid: THREE.Group;
+  briefcaseCash: THREE.Group;
   trophyPedestal: THREE.Group;
   mainBall: THREE.Group;
   dunkBall: THREE.Group;
-  tvMat: THREE.MeshBasicMaterial;
-  tvTexs: { dim: THREE.CanvasTexture; bright: THREE.CanvasTexture };
+  northRim: THREE.Object3D | null;
+  southHoopGroup: THREE.Group;
+  calGroup: THREE.Group;
   tvGlowLight: THREE.PointLight;
   vegasLight: THREE.PointLight;
   vegasCheck: THREE.Group;
   crowdFlashes: THREE.Sprite[];
   dustUpdates: ((t: number) => void)[];
+  confettiUpdate: (f: number) => void;
   fgProps: { mesh: THREE.Object3D; from: number; to: number }[];
 };
 
@@ -258,7 +279,11 @@ export function buildArena(root: THREE.Group, kit: Kit): ArenaRig {
     const detachedBall = rimSrc.getObjectByName("Sphere");
     if (detachedBall?.parent) detachedBall.parent.remove(detachedBall);
   }
+  let northRim: THREE.Object3D | null = null;
+  const southHoopGroup = new THREE.Group();
+  root.add(southHoopGroup);
   for (const side of [-1, 1]) {
+    const hoopParent = side === 1 ? southHoopGroup : root;
     const hz = side * 5.95;
     const inward = -side; // north (-1) faces +Z (+1); south (+1) faces -Z (-1)
     // Stanchion base & neck
@@ -274,50 +299,164 @@ export function buildArena(root: THREE.Group, kit: Kit): ArenaRig {
     // Backboard glass + red LED perimeter
     const bb = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.08, 0.06), glassMat);
     bb.position.set(0, 2.85, hz);
-    root.add(bb);
-    const shooterSq = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 0.07), hoopFrameMat);
-    shooterSq.position.set(0, 2.78, hz);
-    shooterSq.layers.set(NOINK);
-    root.add(shooterSq);
+    hoopParent.add(bb);
+    // Hollow shooter's square border on glass backboard
+    const sqW = 0.56, sqH = 0.44, sqT = 0.038;
+    const sqBars: [number, number, number, number][] = [
+      [0, 2.78 + sqH / 2, sqW, sqT],
+      [0, 2.78 - sqH / 2, sqW, sqT],
+      [-sqW / 2 + sqT / 2, 2.78, sqT, sqH],
+      [sqW / 2 - sqT / 2, 2.78, sqT, sqH],
+    ];
+    for (const [bx, by, bw, bh] of sqBars) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.068), hoopFrameMat);
+      bar.position.set(bx, by, hz);
+      bar.layers.set(NOINK);
+      hoopParent.add(bar);
+    }
+    let rimObj: THREE.Object3D;
     if (rimSrc) {
       const rim = fitGlb(rimSrc, 0.42, true);
       rim.position.set(0, 2.45, hz + inward * 0.28);
       if (side === 1) rim.rotation.y = Math.PI;
-      root.add(rim);
+      hoopParent.add(rim);
+      rimObj = rim;
     } else {
       const rimTorus = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.025, 8, 20), hoopFrameMat);
       rimTorus.rotation.x = Math.PI / 2;
       rimTorus.position.set(0, 2.55, hz + inward * 0.28);
-      root.add(rimTorus);
+      hoopParent.add(rimTorus);
+      rimObj = rimTorus;
+    }
+    if (side === -1) northRim = rimObj;
+  }
+
+  // 4. Full Indoor NBA Arena Enclosure, Multi-Tier Stands, LED Ribbons & InstancedMesh Spectators (Zero Blue Sky!)
+  const arenaWallMat = lam("nc_arenaWall", () => ({ color: "#121a30" }));
+  const arenaCeilMat = lam("nc_arenaCeil", () => ({ color: "#0c1224" }));
+  const tierStepMat = lam("nc_tierStep", () => ({ color: "#23304f" }));
+  const aisleMat = lam("nc_aisle", () => ({ color: "#34446b" }));
+  const railMat = pbrMetal("nc_rail", { color: "#8ba0c8", metalness: 0.6, roughness: 0.35 });
+  const ribbonNorthMat = new THREE.MeshBasicMaterial({ map: ribbonBoardTex(4.5) });
+  const ribbonSideMat = new THREE.MeshBasicMaterial({ map: ribbonBoardTex(3.6) });
+
+  // 360° dark indoor arena walls + ceiling enclosure (eliminates any exterior sky/cloud leak in all scenes)
+  b.add(boxGeo(V(-22, 0, -21), V(22, 13.5, -20.2)), arenaWallMat);   // North wall
+  b.add(boxGeo(V(-22, 0, 20.2), V(22, 13.5, 21)), arenaWallMat);     // South wall
+  b.add(boxGeo(V(-22, 0, -21), V(-21.2, 13.5, 21)), arenaWallMat);   // West wall
+  b.add(boxGeo(V(21.2, 0, -21), V(22, 13.5, 21)), arenaWallMat);     // East wall
+  b.add(boxGeo(V(-22, 12.8, -21), V(22, 13.5, 21)), arenaCeilMat);   // Arena roof ceiling
+
+  // Multi-tier Lower Bowl (5 steps) + Concourse Rail + LED Ribbon + Upper Deck (4 steps) on North, East, West
+  const seatPositions: [number, number, number][] = [];
+  // North stands (z = -8.4 -> -18.5)
+  for (let r = 0; r < 5; r++) {
+    const z0 = -8.6 - r * 1.05;
+    const yTop = 0.55 + r * 0.62;
+    b.add(boxGeo(V(-14.5, 0, z0 - 1.05), V(14.5, yTop, z0)), tierStepMat);
+    for (let x = -12.5; x <= 12.5; x += 0.95) {
+      if (Math.abs(x) < 0.8 || Math.abs(Math.abs(x) - 6.5) < 0.7) continue; // stair aisles
+      seatPositions.push([x, yTop, z0 - 0.52]);
+    }
+  }
+  for (const ax of [0, -6.5, 6.5]) {
+    b.add(boxGeo(V(ax - 0.55, 0.05, -13.9), V(ax + 0.55, 3.25, -8.55)), aisleMat);
+  }
+  // North LED Ribbon Board + safety railing
+  b.add(boxGeo(V(-14.6, 3.35, -14.2), V(14.6, 4.15, -13.85)), fasciaMat);
+  const northRibbon = new THREE.Mesh(new THREE.PlaneGeometry(28.5, 0.72), ribbonNorthMat);
+  northRibbon.position.set(0, 3.75, -13.82);
+  northRibbon.layers.set(NOINK);
+  root.add(northRibbon);
+  b.add(boxGeo(V(-14.6, 4.15, -14.0), V(14.6, 4.24, -13.9)), railMat);
+  // North Upper Deck
+  for (let r = 0; r < 4; r++) {
+    const z0 = -14.2 - r * 1.15;
+    const yTop = 4.35 + r * 0.78;
+    b.add(boxGeo(V(-15.5, 3.35, z0 - 1.15), V(15.5, yTop, z0)), tierStepMat);
+    for (let x = -13.2; x <= 13.2; x += 1.05) {
+      if (Math.abs(x) < 0.8 || Math.abs(Math.abs(x) - 6.5) < 0.7) continue;
+      seatPositions.push([x, yTop, z0 - 0.58]);
     }
   }
 
-  // 4. Arena Crowd Bowl (North, West, East stands) + Rafter Lights
-  const crowdMat = new THREE.MeshLambertMaterial({ map: crowdBowlTex(), color: "#d4dceb" });
-  const bowlNorth = new THREE.Mesh(quad(V(-14, 0.4, -8.5), V(14, 0.4, -8.5), V(14, 6.2, -14.2), V(-14, 6.2, -14.2), 2, 1), crowdMat);
-  bowlNorth.castShadow = false;
-  bowlNorth.receiveShadow = true;
-  root.add(bowlNorth);
-  b.add(boxGeo(V(-14.2, 0, -14.8), V(14.2, 0.45, -8.3)), standBaseMat);
+  // East & West multi-tier stands (facing inward toward court & bench!)
+  for (const side of [-1, 1]) {
+    for (let r = 0; r < 5; r++) {
+      const xNear = side * (10.2 + r * 1.05);
+      const xFar = side * (11.25 + r * 1.05);
+      const yTop = 0.55 + r * 0.62;
+      b.add(boxGeo(V(Math.min(xNear, xFar), 0, -11.5), V(Math.max(xNear, xFar), yTop, 11.5)), tierStepMat);
+      for (let z = -9.5; z <= 9.5; z += 1.05) {
+        if (Math.abs(z) < 0.75 || Math.abs(Math.abs(z) - 5.5) < 0.65) continue;
+        seatPositions.push([(xNear + xFar) * 0.5, yTop, z]);
+      }
+    }
+    const rx = side * 15.35;
+    b.add(boxGeo(V(rx - 0.18, 3.35, -12.0), V(rx + 0.18, 4.15, 12.0)), fasciaMat);
+    const sideRibbon = new THREE.Mesh(new THREE.PlaneGeometry(23.5, 0.72), ribbonSideMat);
+    sideRibbon.position.set(rx - side * 0.22, 3.75, 0);
+    sideRibbon.rotation.y = side === 1 ? -Math.PI / 2 : Math.PI / 2;
+    sideRibbon.layers.set(NOINK);
+    root.add(sideRibbon);
+    for (let r = 0; r < 4; r++) {
+      const xNear = side * (15.5 + r * 1.15);
+      const xFar = side * (16.65 + r * 1.15);
+      const yTop = 4.35 + r * 0.78;
+      b.add(boxGeo(V(Math.min(xNear, xFar), 3.35, -12.5), V(Math.max(xNear, xFar), yTop, 12.5)), tierStepMat);
+      for (let z = -10.5; z <= 10.5; z += 1.15) {
+        if (Math.abs(z) < 0.75) continue;
+        seatPositions.push([(xNear + xFar) * 0.5, yTop, z]);
+      }
+    }
+  }
 
-  const bowlWest = new THREE.Mesh(quad(V(-9.8, 0.4, 8.5), V(-9.8, 0.4, -8.5), V(-14.8, 5.8, -8.5), V(-14.8, 5.8, 8.5), 2, 1), crowdMat);
-  bowlWest.castShadow = false;
-  bowlWest.receiveShadow = true;
-  root.add(bowlWest);
+  // GPU-friendly InstancedMesh spectators (2 draw calls total, desaturated ~25% so hero actors pop!)
+  const specCount = seatPositions.length;
+  const specBodyGeo = new THREE.BoxGeometry(0.42, 0.48, 0.28);
+  const specHeadGeo = new THREE.SphereGeometry(0.16, 8, 6);
+  const specBodyMat = new THREE.MeshLambertMaterial({ color: "#ffffff" });
+  const specHeadMat = new THREE.MeshLambertMaterial({ color: "#cfd6e6" });
+  const specBodies = new THREE.InstancedMesh(specBodyGeo, specBodyMat, specCount);
+  const specHeads = new THREE.InstancedMesh(specHeadGeo, specHeadMat, specCount);
+  specBodies.castShadow = false; specBodies.receiveShadow = true; specBodies.layers.set(NOINK);
+  specHeads.castShadow = false; specHeads.receiveShadow = true; specHeads.layers.set(NOINK);
+  const jerseyPalette = [
+    new THREE.Color("#5b3b7c"), new THREE.Color("#9e7c36"), new THREE.Color("#2d5a80"),
+    new THREE.Color("#2b6e49"), new THREE.Color("#8c3340"), new THREE.Color("#455475"),
+    new THREE.Color("#6b5c7a"), new THREE.Color("#3a4866"),
+  ];
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < specCount; i++) {
+    const [sx, sy, sz] = seatPositions[i];
+    const jitter = Math.sin(i * 12.9898) * 0.08;
+    dummy.position.set(sx + jitter, sy + 0.24, sz);
+    dummy.scale.set(1, 0.92 + ((i * 7) % 5) * 0.04, 1);
+    dummy.updateMatrix();
+    specBodies.setMatrixAt(i, dummy.matrix);
+    specBodies.setColorAt(i, jerseyPalette[i % jerseyPalette.length]);
+    dummy.position.set(sx + jitter, sy + 0.60, sz);
+    dummy.scale.setScalar(1);
+    dummy.updateMatrix();
+    specHeads.setMatrixAt(i, dummy.matrix);
+  }
+  specBodies.instanceMatrix.needsUpdate = true;
+  if (specBodies.instanceColor) specBodies.instanceColor.needsUpdate = true;
+  specHeads.instanceMatrix.needsUpdate = true;
+  root.add(specBodies, specHeads);
 
-  const bowlEast = new THREE.Mesh(quad(V(9.8, 0.4, -8.5), V(9.8, 0.4, 8.5), V(14.8, 5.8, 8.5), V(14.8, 5.8, -8.5), 2, 1), crowdMat);
-  bowlEast.castShadow = false;
-  bowlEast.receiveShadow = true;
-  root.add(bowlEast);
-
-  // Rafter light trusses (high y = 8.4m so never obstructs camera)
-  const hdrLight = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.85, 1.9, 2.1) });
-  for (const rz of [-6.5, 0, 6.5]) {
-    b.add(boxGeo(V(-8.5, 8.2, rz - 0.14), V(8.5, 8.5, rz + 0.14)), steelMat);
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.16, 0.24), hdrLight);
-    bar.position.set(0, 8.1, rz);
+  // Overhead steel roof trusses & arena spotlight bars
+  const hdrLight = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.95, 2.2) });
+  for (const rz of [-12, -6.5, 0, 6.5, 12]) {
+    b.add(boxGeo(V(-16.5, 9.6, rz - 0.16), V(16.5, 10.0, rz + 0.16)), steelMat);
+    b.add(boxGeo(V(-16.5, 10.4, rz - 0.12), V(16.5, 10.65, rz + 0.12)), steelMat);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.18, 0.28), hdrLight);
+    bar.position.set(0, 9.48, rz);
     bar.layers.set(NOINK);
     root.add(bar);
+  }
+  for (const rx of [-11, 0, 11]) {
+    b.add(boxGeo(V(rx - 0.16, 9.9, -18), V(rx + 0.16, 10.35, 18)), steelMat);
   }
 
   // 5. Overhead Jumbotron Scoreboard (with 3D Bezel & HDR LED Trim)
@@ -328,49 +467,216 @@ export function buildArena(root: THREE.Group, kit: Kit): ArenaRig {
     vegas: scoreboardTex("vegas"),
   };
   const boardMat = new THREE.MeshBasicMaterial({ map: boardTexs.cup });
-  // Placed cleanly above north hoop at y = 4.6m, z = -7.2m (clearly legible in B2_launch and B5_dunk_pov!)
-  b.add(boxGeo(V(-2.45, 3.65, -7.45), V(2.45, 5.85, -7.12)), fasciaMat);
-  b.add(boxGeo(V(-2.55, 5.85, -7.52), V(2.55, 6.02, -7.05)), steelMat);
-  b.add(boxGeo(V(-0.18, 5.95, -7.35), V(0.18, 8.25, -7.15)), steelMat);
+  const boardGroup = new THREE.Group();
+  const boardHousing = new THREE.Mesh(boxGeo(V(-2.45, 3.65, -7.45), V(2.45, 5.85, -7.12)), fasciaMat);
+  const boardCap = new THREE.Mesh(boxGeo(V(-2.55, 5.85, -7.52), V(2.55, 6.02, -7.05)), steelMat);
+  const boardStem = new THREE.Mesh(boxGeo(V(-0.18, 5.95, -7.35), V(0.18, 8.25, -7.15)), steelMat);
   const boardFace = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.02), boardMat);
   boardFace.position.set(0, 4.75, -7.10);
   boardFace.layers.set(NOINK);
-  root.add(boardFace);
   const boardLed = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.07, 0.08), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 2.0, 2.4) }));
   boardLed.position.set(0, 3.63, -7.08);
   boardLed.layers.set(NOINK);
-  root.add(boardLed);
+  boardGroup.add(boardHousing, boardCap, boardStem, boardFace, boardLed);
+  root.add(boardGroup);
 
-  // 6. Center-Court Interactive Props: Briefcase ($500K), Golden Trophy Pedestal, Basketballs
+  // 6. Center-Court Interactive Props: Hero Aluminum $500,000 Cash Briefcase, 3D Trophy Pedestal, Basketballs
   const briefcaseGroup = new THREE.Group();
   briefcaseGroup.position.set(0, 0.025, 0.15);
-  const silverCase = new THREE.MeshPhongMaterial({ color: "#cfd8e8", specular: "#ffffff", shininess: 95 });
-  const cashGreen = new THREE.MeshBasicMaterial({ color: "#28c96b" });
-  const caseBase = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.44), silverCase);
-  caseBase.position.y = 0.09;
+
+  const shellTex = briefcaseShellTex();
+  const shellMat = new THREE.MeshStandardMaterial({
+    map: shellTex,
+    emissiveMap: shellTex,
+    color: "#ffffff",
+    metalness: 0.14,
+    roughness: 0.32,
+    emissive: "#ffffff",
+    emissiveIntensity: 0.62,
+  });
+  const trimDarkMat = new THREE.MeshStandardMaterial({
+    color: "#f5c542",
+    metalness: 0.25,
+    roughness: 0.28,
+    emissive: "#d49a18",
+    emissiveIntensity: 0.48,
+  });
+  const latchGoldMat = new THREE.MeshStandardMaterial({
+    color: "#ffe57a",
+    metalness: 0.35,
+    roughness: 0.20,
+    emissive: "#f0b824",
+    emissiveIntensity: 0.55,
+  });
+  const gripDarkMat = new THREE.MeshStandardMaterial({
+    color: "#384664",
+    metalness: 0.25,
+    roughness: 0.45,
+    emissive: "#1b2438",
+    emissiveIntensity: 0.25,
+  });
+  const velvetMat = new THREE.MeshLambertMaterial({ color: "#1b2236" });
+  const lidTopMat = new THREE.MeshStandardMaterial({
+    map: briefcaseLidTex(),
+    metalness: 0.22,
+    roughness: 0.32,
+    emissive: "#364460",
+    emissiveIntensity: 0.28,
+  });
+  const lidInnerMat = new THREE.MeshBasicMaterial({ map: briefcaseInnerLidTex() });
+  const bundleTopMat = new THREE.MeshBasicMaterial({ map: cashBundleTopTex() });
+  const bundleSideMat = new THREE.MeshBasicMaterial({ map: cashBundleSideTex() });
+  const bundleMats = [bundleSideMat, bundleSideMat, bundleTopMat, bundleSideMat, bundleSideMat, bundleSideMat];
+
+  // Lower case hollow-look body (outer shell + aluminum rim + dark velvet bed)
+  const bw = 0.76, bh = 0.19, bd = 0.50;
+  const caseBase = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), shellMat);
+  caseBase.position.y = bh / 2;
   caseBase.castShadow = true;
+  caseBase.receiveShadow = true;
   briefcaseGroup.add(caseBase);
-  const cashStack = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.08, 0.34), cashGreen);
-  cashStack.position.y = 0.17;
-  cashStack.layers.set(NOINK);
-  briefcaseGroup.add(cashStack);
+
+  // Extruded aluminum perimeter frame lip on base
+  const rimFrame = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.024, 0.032, bd + 0.024), trimDarkMat);
+  rimFrame.position.y = bh - 0.012;
+  briefcaseGroup.add(rimFrame);
+
+  // Dark velvet recessed cavity floor
+  const cavity = new THREE.Mesh(new THREE.BoxGeometry(bw - 0.06, 0.015, bd - 0.06), velvetMat);
+  cavity.position.y = bh + 0.002;
+  briefcaseGroup.add(cavity);
+
+  // 4 reinforced rubberized bottom corner bumpers
+  for (const cx of [-1, 1]) {
+    for (const cz of [-1, 1]) {
+      const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.09), trimDarkMat);
+      bumper.position.set(cx * (bw / 2 - 0.02), 0.045, cz * (bd / 2 - 0.02));
+      briefcaseGroup.add(bumper);
+    }
+  }
+
+  // Front ergonomic 3D carry handle (2 chrome brackets + U-shaped grip)
+  for (const hx of [-0.11, 0.11]) {
+    const brk = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.045, 0.045), latchGoldMat);
+    brk.position.set(hx, bh * 0.55, bd / 2 + 0.018);
+    briefcaseGroup.add(brk);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.026, 0.075), trimDarkMat);
+    arm.position.set(hx, bh * 0.55, bd / 2 + 0.055);
+    briefcaseGroup.add(arm);
+  }
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.246, 0.034, 0.036), gripDarkMat);
+  grip.position.set(0, bh * 0.55, bd / 2 + 0.09);
+  briefcaseGroup.add(grip);
+
+  // Dual gold combination latches on front lip + back hinges
+  for (const lx of [-0.23, 0.23]) {
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.068, 0.036), latchGoldMat);
+    housing.position.set(lx, bh - 0.01, bd / 2 + 0.016);
+    briefcaseGroup.add(housing);
+    const dial = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.026, 0.042), gripDarkMat);
+    dial.position.set(lx, bh - 0.01, bd / 2 + 0.022);
+    briefcaseGroup.add(dial);
+    const hinge = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.04, 0.03), trimDarkMat);
+    hinge.position.set(lx, bh, -bd / 2 - 0.01);
+    briefcaseGroup.add(hinge);
+  }
+
+  // Individual 3D stacked $100 cash bundles (visible when lid opens so zero clipping when closed!)
+  const briefcaseCash = new THREE.Group();
+  const bundleGeo = new THREE.BoxGeometry(0.145, 0.052, 0.175);
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 4; col++) {
+      const bx = -0.245 + col * 0.164;
+      const bz = -0.095 + row * 0.192;
+      const tiers = (row + col) % 2 === 0 ? 2 : 1;
+      for (let tIdx = 0; tIdx < tiers; tIdx++) {
+        const brick = new THREE.Mesh(bundleGeo, bundleMats);
+        brick.position.set(bx + (tIdx ? 0.008 : 0), bh + 0.028 + tIdx * 0.052, bz + (tIdx ? -0.006 : 0));
+        brick.rotation.y = ((row * 4 + col + tIdx) % 3 - 1) * 0.035;
+        brick.layers.set(NOINK);
+        briefcaseCash.add(brick);
+      }
+    }
+  }
+  // Two crisp fanned top bonus stacks angled slightly for hero richness
+  for (const [fx, fz, fyRot] of [[-0.08, 0.02, 0.18], [0.10, -0.02, -0.22]] as [number, number, number][]) {
+    const topBrick = new THREE.Mesh(bundleGeo, bundleMats);
+    topBrick.position.set(fx, bh + 0.118, fz);
+    topBrick.rotation.set(0.06, fyRot, 0.05);
+    topBrick.layers.set(NOINK);
+    briefcaseCash.add(topBrick);
+  }
+  briefcaseGroup.add(briefcaseCash);
+
+  // Articulated hinged lid (top brushed "$500,000" plaque + 4 top corner bumpers + quilted inside lid)
   const briefcaseLid = new THREE.Group();
-  briefcaseLid.position.set(0, 0.18, -0.22);
-  const lidMesh = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 0.44), silverCase);
-  lidMesh.position.set(0, 0.03, 0.22);
+  briefcaseLid.position.set(0, bh, -bd / 2);
+  const lidH = 0.075;
+  const lidMesh = new THREE.Mesh(new THREE.BoxGeometry(bw, lidH, bd), shellMat);
+  lidMesh.position.set(0, lidH / 2, bd / 2);
   lidMesh.castShadow = true;
   briefcaseLid.add(lidMesh);
+
+  const lidTopPlane = new THREE.Mesh(new THREE.PlaneGeometry(bw - 0.03, bd - 0.03), lidTopMat);
+  lidTopPlane.rotation.x = -Math.PI / 2;
+  lidTopPlane.position.set(0, lidH + 0.002, bd / 2);
+  lidTopPlane.layers.set(NOINK);
+  briefcaseLid.add(lidTopPlane);
+
+  const lidInnerPlane = new THREE.Mesh(new THREE.PlaneGeometry(bw - 0.06, bd - 0.06), lidInnerMat);
+  lidInnerPlane.rotation.x = Math.PI / 2;
+  lidInnerPlane.position.set(0, -0.002, bd / 2);
+  lidInnerPlane.layers.set(NOINK);
+  briefcaseLid.add(lidInnerPlane);
+
+  const lidRim = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.024, 0.026, bd + 0.024), trimDarkMat);
+  lidRim.position.set(0, 0.012, bd / 2);
+  briefcaseLid.add(lidRim);
+
+  for (const cx of [-1, 1]) {
+    for (const cz of [-1, 1]) {
+      const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.065, 0.09), trimDarkMat);
+      bumper.position.set(cx * (bw / 2 - 0.02), lidH * 0.55, bd / 2 + cz * (bd / 2 - 0.02));
+      briefcaseLid.add(bumper);
+    }
+  }
   briefcaseGroup.add(briefcaseLid);
   root.add(briefcaseGroup);
 
   const trophyPedestal = new THREE.Group();
-  trophyPedestal.position.set(0, 0.025, -0.75);
-  const pedMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 0.65, 20), steelMat);
-  pedMesh.position.y = 0.325;
+  trophyPedestal.position.set(0, 0.025, -0.95);
+  const pedMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.39, 0.62, 20), steelMat);
+  pedMesh.position.y = 0.31;
   pedMesh.castShadow = true;
-  trophyPedestal.add(pedMesh);
-  const cupTrophy = makeCupTrophy();
-  cupTrophy.position.y = 0.65;
+  const pedTopRing = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 20), goldTrimMat);
+  pedTopRing.position.y = 0.62;
+  const pedBotRing = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.41, 0.045, 20), goldTrimMat);
+  pedBotRing.position.y = 0.022;
+  trophyPedestal.add(pedMesh, pedTopRing, pedBotRing);
+  const buildGoldTrophy = (h: number) => {
+    if (kit.trophy) {
+      const m = fitGlb(kit.trophy, h, false);
+      const goldPbr = new THREE.MeshStandardMaterial({
+        color: "#ffd046",
+        metalness: 0.78,
+        roughness: 0.22,
+        emissive: "#8c5c00",
+        emissiveIntensity: 0.45,
+      });
+      m.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (mesh.isMesh) {
+          mesh.material = goldPbr;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+        }
+      });
+      return m;
+    }
+    return makeCupTrophy();
+  };
+  const cupTrophy = buildGoldTrophy(0.86);
+  cupTrophy.position.y = 0.64;
   trophyPedestal.add(cupTrophy);
   root.add(trophyPedestal);
 
@@ -385,17 +691,19 @@ export function buildArena(root: THREE.Group, kit: Kit): ArenaRig {
   // 7. Zone 2: Sideline Bench & Scorer Table (BENCH_ORIGIN = [6.8, 0, -1.2])
   const [BX, , BZ] = BENCH_ORIGIN;
   b.add(boxGeo(V(BX - 1.15, 0.015, BZ - 2.35), V(BX + 1.55, 0.04, BZ + 2.35)), woodMat);
-  // Team bench
-  b.add(boxGeo(V(BX + 0.1, 0.04, BZ - 1.5), V(BX + 0.65, 0.46, BZ + 1.5)), cushionMat);
-  b.add(boxGeo(V(BX + 0.62, 0.46, BZ - 1.5), V(BX + 0.74, 0.92, BZ + 1.5)), steelMat);
+  // Team bench (front edge recessed to BX + 0.18 so sitting actor billboards never clip the seat)
+  b.add(boxGeo(V(BX + 0.18, 0.04, BZ - 1.5), V(BX + 0.72, 0.46, BZ + 1.5)), cushionMat);
+  b.add(boxGeo(V(BX + 0.68, 0.46, BZ - 1.5), V(BX + 0.80, 0.92, BZ + 1.5)), steelMat);
   // Scorer's table
   b.add(boxGeo(V(BX - 0.85, 0.04, BZ - 2.15), V(BX - 0.25, 0.78, BZ - 0.85)), woodMat);
+  const calGroup = new THREE.Group();
   const calMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), new THREE.MeshBasicMaterial({ map: calendarTex() }));
-  calMesh.position.set(BX + 0.85, 1.52, BZ - 1.35);
+  calMesh.position.set(BX + 0.85, 1.88, BZ - 1.35);
   calMesh.rotation.y = -Math.PI / 2;
   calMesh.layers.set(NOINK);
-  root.add(calMesh);
-  b.add(boxGeo(V(BX + 0.88, 0.04, BZ - 1.9), V(BX + 0.98, 2.05, BZ - 0.8)), darkWoodMat);
+  const calStand = new THREE.Mesh(boxGeo(V(BX + 0.88, 0.04, BZ - 1.9), V(BX + 0.98, 2.42, BZ - 0.8)), darkWoodMat);
+  calGroup.add(calMesh, calStand);
+  root.add(calGroup);
 
   if (kit.laptop) {
     const lap = fitGlb(kit.laptop, 0.34, false);
@@ -432,19 +740,56 @@ export function buildArena(root: THREE.Group, kit: Kit): ArenaRig {
   const couchCS = makeContactShadow(3.1, 1.0, 0.38);
   couchCS.position.set(LX, 0.032, LZ - 0.15);
   root.add(couchCS);
+  const loungeRug = makeBraidedRug({ radius: 1.55, rings: ["#2b3d64", "#455c8c", "#d6a428", "#202d4c"] });
+  loungeRug.position.set(LX, 0.031, LZ + 0.55);
+  root.add(loungeRug);
+  b.add(boxGeo(V(LX - 0.65, 0.032, LZ + 1.15), V(LX + 0.65, 0.36, LZ + 1.65)), woodMat);
+  const tableCS = makeContactShadow(1.45, 0.65, 0.34);
+  tableCS.position.set(LX, 0.033, LZ + 1.40);
+  root.add(tableCS);
+  // Popcorn bucket & 2 soda cups with straws on VIP coffee table
+  const popBucket = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.11, 0.08, 0.20, 12),
+    new THREE.MeshLambertMaterial({ map: popcornTex() })
+  );
+  popBucket.position.set(LX - 0.14, 0.46, LZ + 1.38);
+  popBucket.castShadow = true;
+  root.add(popBucket);
+  const popKernMat = new THREE.MeshLambertMaterial({ color: "#ffe999" });
+  for (const [kx, ky, kz] of [[-0.04, 0.11, 0.02], [0.04, 0.12, -0.02], [0, 0.13, 0.03], [-0.02, 0.12, -0.04]] as [number, number, number][]) {
+    const kMesh = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), popKernMat);
+    kMesh.position.set(LX - 0.14 + kx, 0.46 + ky, LZ + 1.38 + kz);
+    root.add(kMesh);
+  }
+  const cupMat = new THREE.MeshLambertMaterial({ color: "#2563eb" });
+  const strawMat = new THREE.MeshBasicMaterial({ color: "#ffffff" });
+  for (const cx of [0.16, 0.34]) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.042, 0.15, 10), cupMat);
+    cup.position.set(LX + cx, 0.435, LZ + 1.42);
+    cup.castShadow = true;
+    const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.09, 6), strawMat);
+    straw.position.set(LX + cx, 0.54, LZ + 1.42);
+    straw.rotation.z = 0.18;
+    root.add(cup, straw);
+  }
+  // Two framed basketball posters flanking the VIP Lounge plaque
+  for (const [idx, px] of [[0, LX - 1.25], [1, LX + 1.25]] as [0 | 1, number][]) {
+    b.add(boxGeo(V(px - 0.34, 1.45, wz + 0.01), V(px + 0.34, 2.38, wz + 0.06)), darkWoodMat);
+    const pFace = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.86), new THREE.MeshBasicMaterial({ map: loungePosterTex(idx) }));
+    pFace.position.set(px, 1.915, wz + 0.065);
+    pFace.layers.set(NOINK);
+    root.add(pFace);
+  }
 
-  // 3D bezel TV cabinet mounted on back wall / stand facing fans (+Z -> actually placed in front at z = LZ+1.3 facing -Z? Wait: camera is at LZ+2.45 looking at LZ-0.15!
-  // So TV stands right on the wall/side at [LX, 1.95, LZ-1.76] glowing toward fans + spilling red light onto their faces!)
-  b.add(boxGeo(V(LX - 1.18, 1.28, wz + 0.02), V(LX + 1.18, 2.52, wz + 0.12)), fasciaMat);
-  const tvTexs = { dim: tvScreenTex(false), bright: tvScreenTex(true) };
-  const tvMat = new THREE.MeshBasicMaterial({ map: tvTexs.bright });
-  const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(2.14, 1.06), tvMat);
-  tvScreen.position.set(LX, 1.9, wz + 0.13);
-  tvScreen.layers.set(NOINK);
-  root.add(tvScreen);
+  // Framed VIP Lounge plaque on back wall (TV is on camera side -> lights shine from front onto fans' faces)
+  b.add(boxGeo(V(LX - 0.76, 1.56, wz + 0.02), V(LX + 0.76, 2.34, wz + 0.10)), fasciaMat);
+  const vipSign = new THREE.Mesh(new THREE.PlaneGeometry(1.40, 0.70), new THREE.MeshBasicMaterial({ map: vipLoungeSignTex() }));
+  vipSign.position.set(LX, 1.95, wz + 0.11);
+  vipSign.layers.set(NOINK);
+  root.add(vipSign);
 
-  const tvGlowLight = new THREE.PointLight("#ff2644", 0, 7.5);
-  tvGlowLight.position.set(LX, 1.8, LZ + 0.75);
+  const tvGlowLight = new THREE.PointLight("#ff2644", 0, 8.5);
+  tvGlowLight.position.set(LX, 1.75, LZ + 2.25);
   root.add(tvGlowLight);
 
   // 9. Zone 4: Ice-Rink Monopoly Tabletop Diorama (ICE_ORIGIN = [7.4, 0, 4.8])
@@ -453,58 +798,99 @@ export function buildArena(root: THREE.Group, kit: Kit): ArenaRig {
   const iceCS = makeContactShadow(4.2, 3.2, 0.4);
   iceCS.position.set(IX, 0.02, IZ);
   root.add(iceCS);
+  const iceBoardTex = monopolyIceTex();
   const iceBoardMat = new THREE.MeshPhongMaterial({
-    map: monopolyIceTex(),
+    map: iceBoardTex,
+    emissiveMap: iceBoardTex,
+    emissive: new THREE.Color("#7ad0ff"),
+    emissiveIntensity: 0.42,
     specular: "#ffffff",
-    shininess: 110,
+    shininess: 120,
   });
   const iceBoard = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.05, 2.65), iceBoardMat);
   iceBoard.position.set(IX, 0.845, IZ);
   iceBoard.receiveShadow = true;
   root.add(iceBoard);
-  // 3D Monopoly green houses & red hotel props
-  const houseGreen = lam("nc_houseGreen", () => ({ color: "#19a95c" }));
-  const hotelRed = lam("nc_hotelRed", () => ({ color: "#d92b3a" }));
+  // Low frosted ice-rink dasher rail along back & sides
+  const rinkRailMat = lam("nc_rinkRail", () => ({ color: "#dceeff", emissive: "#1a3b5c", emissiveIntensity: 0.25 }));
+  b.add(boxGeo(V(IX - 1.85, 0.84, IZ - 1.42), V(IX + 1.85, 1.12, IZ - 1.32)), rinkRailMat);
+  b.add(boxGeo(V(IX - 1.85, 0.84, IZ - 1.42), V(IX - 1.75, 1.12, IZ + 1.36)), rinkRailMat);
+  b.add(boxGeo(V(IX + 1.75, 0.84, IZ - 1.42), V(IX + 1.85, 1.12, IZ + 1.36)), rinkRailMat);
+  // 3D Monopoly green houses & red hotels with pitched roofs (placed clear of center text!)
+  const houseGreen = lam("nc_houseGreen", () => ({ color: "#22c55e", emissive: "#0c4a24", emissiveIntensity: 0.25 }));
+  const hotelRed = lam("nc_hotelRed", () => ({ color: "#ef4444", emissive: "#5c1010", emissiveIntensity: 0.28 }));
+  const makeMonoBuilding = (x: number, z: number, w: number, h: number, d: number, mat: THREE.Material) => {
+    b.add(boxGeo(V(x - w / 2, 0.87, z - d / 2), V(x + w / 2, 0.87 + h, z + d / 2)), mat);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.72, h * 0.65, 4), mat);
+    roof.position.set(x, 0.87 + h + h * 0.32, z);
+    roof.rotation.y = Math.PI / 4;
+    roof.castShadow = true;
+    root.add(roof);
+  };
   for (let i = -2; i <= 2; i++) {
-    b.add(boxGeo(V(IX + i * 0.58 - 0.1, 0.87, IZ - 1.12), V(IX + i * 0.58 + 0.1, 1.04, IZ - 0.94)), houseGreen);
+    makeMonoBuilding(IX + i * 0.58, IZ - 1.08, 0.18, 0.14, 0.16, houseGreen);
   }
-  b.add(boxGeo(V(IX - 0.9, 0.87, IZ + 0.88), V(IX - 0.62, 1.12, IZ + 1.12)), hotelRed);
-  b.add(boxGeo(V(IX + 0.62, 0.87, IZ + 0.88), V(IX + 0.9, 1.12, IZ + 1.12)), hotelRed);
+  makeMonoBuilding(IX - 1.42, IZ + 0.94, 0.26, 0.22, 0.22, hotelRed);
+  makeMonoBuilding(IX + 1.42, IZ + 0.94, 0.26, 0.22, 0.22, hotelRed);
+  // 3D Rent Cash Stack between the wrestling billionaires and the intern
+  for (let sIdx = 0; sIdx < 3; sIdx++) {
+    const rentBrick = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.055, 0.22), bundleMats);
+    rentBrick.position.set(IX + 0.36 + (sIdx % 2) * 0.02, 0.895 + sIdx * 0.055, IZ + 0.12);
+    rentBrick.rotation.y = (sIdx - 1) * 0.18;
+    rentBrick.layers.set(NOINK);
+    root.add(rentBrick);
+  }
 
   // 10. Zone 5: Las Vegas $500,000 Championship Bonus Stage (VEGAS_ORIGIN = [0, 0, 11.4])
   const [VX, , VZ] = VEGAS_ORIGIN;
+  const vCarpetMat = lam("nc_vegasCarpet", () => ({ color: "#8c182a" }));
   const vCarpet = new THREE.Mesh(
-    quad(V(VX - 3.6, 0.028, VZ + 2.8), V(VX + 3.6, 0.028, VZ + 2.8), V(VX + 3.6, 0.028, VZ - 2.6), V(VX - 3.6, 0.028, VZ - 2.6), 2, 2),
-    redCarpetMat
+    quad(V(VX - 3.6, 0.028, VZ + 2.8), V(VX + 3.6, 0.028, VZ + 2.8), V(VX + 3.6, 0.028, VZ - 2.6), V(VX - 3.6, 0.028, VZ - 2.6), 1, 1),
+    vCarpetMat
   );
   vCarpet.castShadow = false;
   vCarpet.receiveShadow = true;
   root.add(vCarpet);
   b.add(boxGeo(V(VX - 2.55, 0.028, VZ - 1.35), V(VX + 2.55, 0.38, VZ + 1.15)), steelMat);
   b.add(boxGeo(V(VX - 2.6, 0.34, VZ - 1.4), V(VX + 2.6, 0.40, VZ + 1.2)), goldTrimMat);
-  // Vegas arch pillars & glowing header
-  b.add(boxGeo(V(VX - 2.2, 0.4, VZ - 1.15), V(VX - 1.95, 3.05, VZ - 0.9)), goldTrimMat);
-  b.add(boxGeo(V(VX + 1.95, 0.4, VZ - 1.15), V(VX + 2.2, 3.05, VZ - 0.9)), goldTrimMat);
-  b.add(boxGeo(V(VX - 2.3, 2.85, VZ - 1.2), V(VX + 2.3, 3.25, VZ - 0.85)), fasciaMat);
-  const vegasLed = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.14, 0.1), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.85, 0.45) }));
-  vegasLed.position.set(VX, 3.05, VZ - 0.82);
+  // Tall Vegas backdrop wall + arch pillars & dedicated Finals header
+  b.add(boxGeo(V(VX - 3.6, 0.38, VZ - 1.42), V(VX + 3.6, 5.6, VZ - 1.24)), fasciaMat);
+  b.add(boxGeo(V(VX - 1.85, 0.4, VZ - 1.15), V(VX - 1.62, 3.85, VZ - 0.9)), goldTrimMat);
+  b.add(boxGeo(V(VX + 1.62, 0.4, VZ - 1.15), V(VX + 1.85, 3.85, VZ - 0.9)), goldTrimMat);
+  b.add(boxGeo(V(VX - 1.95, 3.22, VZ - 1.2), V(VX + 1.95, 3.96, VZ - 0.85)), fasciaMat);
+  const vegasHeader = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 0.58), new THREE.MeshBasicMaterial({ map: vegasHeaderTex() }));
+  vegasHeader.position.set(VX, 3.58, VZ - 0.83);
+  vegasHeader.layers.set(NOINK);
+  root.add(vegasHeader);
+  const vegasLed = new THREE.Mesh(new THREE.BoxGeometry(3.65, 0.08, 0.08), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.85, 0.45) }));
+  vegasLed.position.set(VX, 3.20, VZ - 0.82);
   vegasLed.layers.set(NOINK);
   root.add(vegasLed);
+  // Warm Vegas marquee bulbs along both gold arch pillars
+  const bulbMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.8, 0.6) });
+  for (const px of [VX - 1.735, VX + 1.735]) {
+    for (let bi = 0; bi < 6; bi++) {
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), bulbMat);
+      bulb.position.set(px, 0.85 + bi * 0.42, VZ - 0.88);
+      bulb.layers.set(NOINK);
+      root.add(bulb);
+    }
+  }
 
-  // Giant $500,000 Bonus Check centerpiece
+  // Giant $500,000 Bonus Check raised cleanly above the 3 players so "$500,000" is 100% unobstructed
   const vegasCheck = new THREE.Group();
-  vegasCheck.position.set(VX, 1.56, VZ - 0.25);
-  const chkFrame = new THREE.Mesh(new THREE.BoxGeometry(2.58, 1.32, 0.08), goldTrimMat);
+  vegasCheck.position.set(VX, 2.50, VZ - 0.25);
+  const chkFrame = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.98, 0.08), goldTrimMat);
   chkFrame.castShadow = true;
   vegasCheck.add(chkFrame);
-  const chkFace = new THREE.Mesh(new THREE.PlaneGeometry(2.46, 1.2), new THREE.MeshBasicMaterial({ map: bonusCheckTex() }));
+  const chkFace = new THREE.Mesh(new THREE.PlaneGeometry(1.84, 0.88), new THREE.MeshBasicMaterial({ map: bonusCheckTex() }));
   chkFace.position.z = 0.045;
   chkFace.layers.set(NOINK);
   vegasCheck.add(chkFace);
   root.add(vegasCheck);
 
-  const vegasCup = makeCupTrophy();
-  vegasCup.position.set(VX - 1.55, 0.4, VZ - 0.35);
+  const vegasCup = buildGoldTrophy(0.88);
+  vegasCup.position.set(VX - 1.48, 0.4, VZ + 0.05);
   root.add(vegasCup);
 
   const vegasLight = new THREE.PointLight("#ffd075", 0, 9.0);
@@ -530,6 +916,50 @@ export function buildArena(root: THREE.Group, kit: Kit): ArenaRig {
   const shaft2 = makeLightShaft({ w: 2.8, h: 5.8, color: "#ffe09a", opacity: 0.075 });
   shaft2.position.set(VX, 3.0, VZ);
   root.add(shaft2);
+
+  // 11b. Las Vegas Championship Golden Confetti (InstancedMesh, 1 draw call, NOINK)
+  const confCount = 64;
+  const confGeo = new THREE.PlaneGeometry(0.085, 0.045);
+  const confMat = new THREE.MeshBasicMaterial({ color: "#ffffff", side: THREE.DoubleSide });
+  const confMesh = new THREE.InstancedMesh(confGeo, confMat, confCount);
+  confMesh.layers.set(NOINK);
+  confMesh.visible = false;
+  const confColors = [
+    new THREE.Color("#ffd84d"),
+    new THREE.Color("#fff3b0"),
+    new THREE.Color("#f59e0b"),
+    new THREE.Color("#38bdf8"),
+    new THREE.Color("#ffffff"),
+  ];
+  const confSeeds = Array.from({ length: confCount }, (_, i) => ({
+    x0: VX + (Math.sin(i * 78.233) * 2.1),
+    y0: 0.9 + ((i * 37) % 100) / 100 * 3.1,
+    z0: VZ - 0.35 + (Math.cos(i * 45.164) * 1.15),
+    speed: 0.45 + ((i * 19) % 10) * 0.06,
+    sway: 0.14 + ((i * 13) % 7) * 0.03,
+    phase: i * 1.37,
+  }));
+  for (let i = 0; i < confCount; i++) confMesh.setColorAt(i, confColors[i % confColors.length]);
+  if (confMesh.instanceColor) confMesh.instanceColor.needsUpdate = true;
+  root.add(confMesh);
+  const confDummy = new THREE.Object3D();
+  const confettiUpdate = (f: number) => {
+    const active = f >= 1640;
+    confMesh.visible = active;
+    if (!active) return;
+    const dt = (f - 1640) / 30;
+    for (let i = 0; i < confCount; i++) {
+      const s = confSeeds[i];
+      const y = 3.95 - ((3.95 - s.y0 + dt * s.speed) % 3.45);
+      const x = s.x0 + Math.sin(dt * 2.4 + s.phase) * s.sway;
+      const z = s.z0 + Math.cos(dt * 1.9 + s.phase) * 0.08;
+      confDummy.position.set(x, y, z);
+      confDummy.rotation.set(dt * 3.2 + s.phase, dt * 2.5 + s.phase * 0.7, dt * 1.8);
+      confDummy.updateMatrix();
+      confMesh.setMatrixAt(i, confDummy.matrix);
+    }
+    confMesh.instanceMatrix.needsUpdate = true;
+  };
 
   // 12. Crowd Camera Flashes in Bleachers
   const crowdFlashes: THREE.Sprite[] = [];
@@ -576,19 +1006,23 @@ export function buildArena(root: THREE.Group, kit: Kit): ArenaRig {
     courtTexs,
     courtPhong,
     boardMat,
+    boardGroup,
     boardTexs,
     briefcaseGroup,
     briefcaseLid,
+    briefcaseCash,
     trophyPedestal,
     mainBall,
     dunkBall,
-    tvMat,
-    tvTexs,
+    northRim,
+    southHoopGroup,
+    calGroup,
     tvGlowLight,
     vegasLight,
     vegasCheck,
     crowdFlashes,
     dustUpdates,
+    confettiUpdate,
     fgProps,
   };
 }

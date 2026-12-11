@@ -168,13 +168,13 @@ export const courtTex = (mode: 0 | 1 | 2) =>
 
 /** Desaturated arena crowd backdrop so bright hero bean-head actors pop cleanly */
 export const crowdBowlTex = () =>
-  ctex("nc_crowd_bowl_v1", 1024, 512, (g, w, h) => {
-    g.fillStyle = "#20283d";
+  ctex("nc_crowd_bowl_v2", 1024, 512, (g, w, h) => {
+    g.fillStyle = "#324064";
     g.fillRect(0, 0, w, h);
     const cols = ["#8e3846", "#3d5584", "#9e8546", "#4f627e", "#7c6c84", "#444e68"];
     for (let row = 0; row < 14; row++) {
       const y = row * (h / 14) + 12;
-      g.fillStyle = row % 2 === 0 ? "#28324a" : "#222b40";
+      g.fillStyle = row % 2 === 0 ? "#3c4c74" : "#344368";
       g.fillRect(0, y + 10, w, h / 14 - 10);
       for (let x = 14; x < w; x += 26) {
         const jx = (h2(x, row, 3) - 0.5) * 6;
@@ -190,7 +190,7 @@ export const crowdBowlTex = () =>
       }
     }
     // Atmospheric navy veil
-    g.fillStyle = "rgba(36, 46, 74, 0.24)";
+    g.fillStyle = "rgba(68, 86, 134, 0.22)";
     g.fillRect(0, 0, w, h);
   });
 
@@ -210,7 +210,7 @@ export const scoreboardTex = (mode: "nov" | "cup" | "up30" | "vegas") =>
       g.font = "800 34px system-ui, sans-serif";
       g.fillText("NOVEMBER · TUESDAY NIGHT", w / 2, 74);
       g.fillStyle = "#f2c12e";
-      g.font = "900 74px system-ui, sans-serif";
+      g.font = "900 60px system-ui, sans-serif";
       g.fillText("WAITING FOR APRIL", w / 2, 198);
       g.fillStyle = "#69799c";
       g.font = "700 28px system-ui, sans-serif";
@@ -357,13 +357,13 @@ export const monopolyIceTex = () =>
 
     // Center title
     g.fillStyle = "#112240";
-    g.font = "900 72px system-ui, sans-serif";
+    g.font = "900 56px system-ui, sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillText("ICE MONOPOLY", w / 2, h / 2 - 22);
-    g.fillStyle = "#148f55";
-    g.font = "900 44px system-ui, sans-serif";
-    g.fillText("INTERN RENT: $500K", w / 2, h / 2 + 44);
+    g.fillText("ICE MONOPOLY", w / 2, h * 0.68);
+    g.fillStyle = "#0b7a46";
+    g.font = "900 36px system-ui, sans-serif";
+    g.fillText("INTERN RENT: $500K", w / 2, h * 0.77);
   });
 
 /** Giant Vegas $500,000 Bonus Check texture */
@@ -404,4 +404,276 @@ export const bonusCheckTex = () =>
     g.fillStyle = "#627394";
     g.font = "700 26px system-ui, sans-serif";
     g.fillText("DECEMBER CHAMPIONSHIP BONUS", 56, 422);
+  });
+
+/** Detailed stacked $100 cash bills texture inside the $500,000 briefcase */
+export const cashStackTex = () =>
+  ctex("nc_cash_stack_v1", 512, 256, (g, w, h) => {
+    g.fillStyle = "#173c26";
+    g.fillRect(0, 0, w, h);
+    const cols = 4;
+    const rows = 2;
+    const bw = (w - 28) / cols;
+    const bh = (h - 24) / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = 14 + c * bw + 4;
+        const y = 12 + r * bh + 4;
+        const ww = bw - 8;
+        const hh = bh - 8;
+        g.fillStyle = "#4bc67c";
+        g.fillRect(x, y, ww, hh);
+        g.strokeStyle = "#155d34";
+        g.lineWidth = 4;
+        g.strokeRect(x + 6, y + 6, ww - 12, hh - 12);
+        // Currency paper strap
+        g.fillStyle = "#f2c12e";
+        g.fillRect(x + ww * 0.38, y, ww * 0.24, hh);
+        g.fillStyle = "#143822";
+        g.font = "900 22px system-ui, sans-serif";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText("$100", x + ww / 2, y + hh / 2);
+      }
+    }
+  });
+
+/** Dedicated Las Vegas Championship arch header banner */
+export const vegasHeaderTex = () =>
+  ctex("nc_vegas_header_v1", 768, 192, (g, w, h) => {
+    g.fillStyle = "#0e172c";
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#f2c12e";
+    g.lineWidth = 10;
+    g.strokeRect(8, 8, w - 16, h - 16);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = "#f2c12e";
+    g.font = "900 34px system-ui, sans-serif";
+    g.fillText("DECEMBER · LAS VEGAS", w / 2, 56);
+    g.fillStyle = "#ffffff";
+    g.font = "900 56px system-ui, sans-serif";
+    g.fillText("NBA CUP FINALS", w / 2, 128);
+  });
+
+/** Glowing horizontal NBA Cup LED ribbon board between lower bowl and upper deck */
+export const ribbonBoardTex = (repeatX = 1) => {
+  const t = ctex("nc_ribbon_led_v2", 1024, 128, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, "#0e1d42");
+    gr.addColorStop(0.25, "#193a7a");
+    gr.addColorStop(0.5, "#6b152a");
+    gr.addColorStop(0.75, "#193a7a");
+    gr.addColorStop(1, "#0e1d42");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "#f2c12e";
+    g.fillRect(0, 0, w, 6);
+    g.fillStyle = "#18d4ff";
+    g.fillRect(0, h - 6, w, 6);
+    g.font = "900 38px system-ui, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    const items = ["EMIRATES NBA CUP", "$500,000 BONUS"];
+    g.font = "900 46px system-ui, sans-serif";
+    for (let i = 0; i < 2; i++) {
+      g.fillStyle = i % 2 === 0 ? "#ffe066" : "#7ee8ff";
+      g.fillText(items[i], (i + 0.5) * (w / 2), h / 2);
+    }
+  });
+  const c = t.clone();
+  c.needsUpdate = true;
+  return rep(c, repeatX, 1);
+};
+
+/** Brushed aluminum Rimowa-style ribbed hard-case lid top with "$500,000" gold plaque */
+export const briefcaseLidTex = () =>
+  ctex("nc_bc_lid_v2", 512, 320, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, h);
+    gr.addColorStop(0, "#f5f8ff");
+    gr.addColorStop(0.5, "#dce6f7");
+    gr.addColorStop(1, "#c2d2eb");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, w, h);
+    // Horizontal hard-shell aluminum ribs
+    for (let y = 26; y < h - 20; y += 28) {
+      g.fillStyle = "rgba(255,255,255,0.42)";
+      g.fillRect(18, y, w - 36, 6);
+      g.fillStyle = "rgba(30,42,68,0.28)";
+      g.fillRect(18, y + 6, w - 36, 5);
+    }
+    // Outer metal bevel frame
+    g.strokeStyle = "#4b5875";
+    g.lineWidth = 14;
+    g.strokeRect(7, 7, w - 14, h - 14);
+    // Center luxury black & gold "$500,000" plaque
+    g.fillStyle = "#121a2e";
+    g.beginPath();
+    g.roundRect(w / 2 - 145, h / 2 - 52, 290, 104, 14);
+    g.fill();
+    g.strokeStyle = "#f2c12e";
+    g.lineWidth = 6;
+    g.stroke();
+    g.fillStyle = "#f2c12e";
+    g.font = "900 46px system-ui, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("$500,000", w / 2, h / 2 - 8);
+    g.fillStyle = "#9fb2d8";
+    g.font = "800 18px system-ui, sans-serif";
+    g.fillText("NBA CUP CASH PRIZE", w / 2, h / 2 + 28);
+  });
+
+/** Plush dark velvet inside-lid lining with subtle gold NBA Cup foil stamp */
+export const briefcaseInnerLidTex = () =>
+  ctex("nc_bc_inner_v2", 512, 320, (g, w, h) => {
+    g.fillStyle = "#181d2c";
+    g.fillRect(0, 0, w, h);
+    // Quilted diamond stitching pattern
+    g.strokeStyle = "rgba(255,255,255,0.06)";
+    g.lineWidth = 2;
+    for (let i = -h; i < w + h; i += 36) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke();
+      g.beginPath(); g.moveTo(i, h); g.lineTo(i + h, 0); g.stroke();
+    }
+    g.strokeStyle = "#d6a428";
+    g.lineWidth = 6;
+    g.strokeRect(18, 18, w - 36, h - 36);
+    g.fillStyle = "#f2c12e";
+    g.font = "900 44px system-ui, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("$500,000", w / 2, h / 2 - 12);
+    g.fillStyle = "#8ca2cc";
+    g.font = "800 20px system-ui, sans-serif";
+    g.fillText("OFFICIAL CHAMPIONSHIP BONUS", w / 2, h / 2 + 30);
+  });
+
+/** Single crisp $100 bill bundle top face (for individual 3D stacked cash bricks) */
+export const cashBundleTopTex = () =>
+  ctex("nc_cash_bundle_top_v2", 256, 128, (g, w, h) => {
+    g.fillStyle = "#7dd498";
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#1c5e36";
+    g.lineWidth = 8;
+    g.strokeRect(8, 8, w - 16, h - 16);
+    g.strokeStyle = "#2b7a4b";
+    g.lineWidth = 3;
+    g.strokeRect(16, 16, w - 32, h - 32);
+    // Corner "100" numerals
+    g.fillStyle = "#144728";
+    g.font = "900 22px system-ui, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("100", 36, 30);
+    g.fillText("100", w - 36, 30);
+    g.fillText("100", 36, h - 30);
+    g.fillText("100", w - 36, h - 30);
+    // Portrait oval medallion
+    g.fillStyle = "#5cb87a";
+    g.beginPath();
+    g.ellipse(w / 2, h / 2, 34, 42, 0, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#1c5e36";
+    g.lineWidth = 3;
+    g.stroke();
+    // Golden $10,000 currency paper strap
+    g.fillStyle = "#f2c12e";
+    g.fillRect(w / 2 - 26, 0, 52, h);
+    g.strokeStyle = "#9c7412";
+    g.lineWidth = 3;
+    g.strokeRect(w / 2 - 26, 2, 52, h - 4);
+    g.fillStyle = "#1a2234";
+    g.font = "900 24px system-ui, sans-serif";
+    g.fillText("$100", w / 2, h / 2);
+  });
+
+/** Stacked paper bill edges (horizontal sheet striations + currency strap continuation) */
+export const cashBundleSideTex = () =>
+  ctex("nc_cash_bundle_side_v2", 256, 64, (g, w, h) => {
+    g.fillStyle = "#dce8d5";
+    g.fillRect(0, 0, w, h);
+    for (let y = 3; y < h; y += 5) {
+      g.fillStyle = y % 10 === 3 ? "#8db898" : "#c5d9bf";
+      g.fillRect(0, y, w, 2);
+    }
+    g.fillStyle = "#d9aa22";
+    g.fillRect(w / 2 - 26, 0, 52, h);
+  });
+
+/** Bright brushed aluminum ribbed front/side shell texture so briefcase pops cleanly off dark center logo */
+export const briefcaseShellTex = () =>
+  ctex("nc_bc_shell_v3", 512, 192, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, "#f4f7fd");
+    gr.addColorStop(0.5, "#d8e2f2");
+    gr.addColorStop(1, "#b8c7e0");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, w, h);
+    for (let y = 24; y < h - 18; y += 30) {
+      g.fillStyle = "rgba(255,255,255,0.65)";
+      g.fillRect(14, y, w - 28, 7);
+      g.fillStyle = "rgba(60,78,112,0.30)";
+      g.fillRect(14, y + 7, w - 28, 5);
+    }
+    g.strokeStyle = "#6c7fa3";
+    g.lineWidth = 10;
+    g.strokeRect(5, 5, w - 10, h - 10);
+  });
+
+/** Framed basketball wall poster for VIP Fan Lounge */
+export const loungePosterTex = (variant: 0 | 1) =>
+  ctex(`nc_lounge_poster_${variant}`, 256, 384, (g, w, h) => {
+    g.fillStyle = variant === 0 ? "#182852" : "#5a1a2c";
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#f2c12e";
+    g.lineWidth = 10;
+    g.strokeRect(10, 10, w - 20, h - 20);
+    // Stylized basketball emblem
+    g.fillStyle = "#e85d1a";
+    g.beginPath();
+    g.arc(w / 2, h * 0.44, 62, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#141824";
+    g.lineWidth = 5;
+    g.stroke();
+    g.beginPath(); g.moveTo(w / 2 - 62, h * 0.44); g.lineTo(w / 2 + 62, h * 0.44); g.stroke();
+    g.beginPath(); g.moveTo(w / 2, h * 0.44 - 62); g.lineTo(w / 2, h * 0.44 + 62); g.stroke();
+    g.fillStyle = "#ffffff";
+    g.font = "900 32px system-ui, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(variant === 0 ? "HOOPS" : "VEGAS", w / 2, h * 0.78);
+    g.fillStyle = "#f2c12e";
+    g.font = "800 20px system-ui, sans-serif";
+    g.fillText(variant === 0 ? "EST. 1946" : "CUP NIGHT", w / 2, h * 0.87);
+  });
+
+/** Classic red-and-white striped popcorn bucket texture */
+export const popcornTex = () =>
+  ctex("nc_popcorn_v1", 256, 128, (g, w, h) => {
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle = i % 2 === 0 ? "#e62e3d" : "#f8fafc";
+      g.fillRect(i * (w / 8), 0, w / 8, h);
+    }
+    g.fillStyle = "#f2c12e";
+    g.fillRect(0, 0, w, 16);
+  });
+
+/** Back-wall VIP Lounge plaque (replaces backwards TV so camera acts as TV POV) */
+export const vipLoungeSignTex = () =>
+  ctex("nc_vip_lounge_sign_v1", 512, 256, (g, w, h) => {
+    g.fillStyle = "#121a30";
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#f2c12e";
+    g.lineWidth = 10;
+    g.strokeRect(10, 10, w - 20, h - 20);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = "#f2c12e";
+    g.font = "900 44px system-ui, sans-serif";
+    g.fillText("VIP LOUNGE", w / 2, h * 0.40);
+    g.fillStyle = "#9fb2d8";
+    g.font = "800 24px system-ui, sans-serif";
+    g.fillText("COURTSIDE SUITE", w / 2, h * 0.68);
   });

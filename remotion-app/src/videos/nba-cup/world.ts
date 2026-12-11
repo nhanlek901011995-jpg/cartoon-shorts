@@ -17,6 +17,7 @@ import {
   lightKeyAt,
   courtModeAt,
   briefcaseAt,
+  dunkStateAt,
   clamp01,
 } from "./story";
 
@@ -30,17 +31,19 @@ export const loadKit = async (): Promise<Kit> => {
       return undefined;
     }
   };
-  const [hoop, tvCamera, laptop, cone] = await Promise.all([
+  const [hoop, tvCamera, laptop, cone, trophy] = await Promise.all([
     load("nba-cup/models/basketball_hoop.glb"),
     load("nba-cup/models/tv_camera.glb"),
     load("nba-cup/models/laptop.glb"),
     load("nba-cup/models/cone.glb"),
+    load("nba-cup/models/trophy.glb"),
   ]);
   const kit: Kit = {};
   if (hoop) kit.hoop = hoop;
   if (tvCamera) kit.tvCamera = tvCamera;
   if (laptop) kit.laptop = laptop;
   if (cone) kit.cone = cone;
+  if (trophy) kit.trophy = trophy;
   return kit;
 };
 
@@ -248,10 +251,14 @@ export class World {
     let bounceCol: [number, number, number] = [0, 0, 0];
     let bounceDir: [number, number] = [0, -1];
     if (f >= 1190 && f < 1365) {
-      bounceCol = [0.22, 0.03, 0.05];
+      bounceCol = [0.09, 0.015, 0.025];
       bounceDir = [0, 0.4];
+    } else if (f >= 1362 && f < 1522) {
+      // Cool cyan-white ice-rink bounce from below in Scene 7
+      bounceCol = [0.04, 0.16, 0.24];
+      bounceDir = [0, -1];
     } else if (cmode === 1) {
-      bounceCol = [0.18, 0.025, 0.04];
+      bounceCol = [0.08, 0.012, 0.018];
       bounceDir = [0, -1];
     } else if (f >= 1640) {
       bounceCol = [0.14, 0.10, 0.02];
@@ -276,7 +283,7 @@ export class World {
     u.e.value.set(...(K.sky.e.slice(1).map((deg) => THREE.MathUtils.degToRad(deg)) as [number, number, number, number]));
     this.sky.position.copy(cam.position);
 
-    const discOn = L.sunDisc !== "#000000" && tod > 0.45 && tod < 1.3;
+    const discOn = false;
     this.sunDisc.visible = discOn;
     this.sunHalo.visible = discOn;
     if (discOn) {
@@ -291,7 +298,8 @@ export class World {
       m.lookAt(cam.position);
       const mat = m.material as THREE.MeshBasicMaterial;
       mat.map = this.cloudMaps[lightKey][i % 4];
-      mat.opacity = tod > 1.2 ? 0.35 : 0.72;
+      m.visible = false;
+      mat.opacity = 0;
     }
 
     // ---- Reactive Court Surface & Props ----
@@ -302,51 +310,82 @@ export class World {
 
     // Scoreboard state
     let bKey: "nov" | "cup" | "up30" | "vegas" = "cup";
-    if (f >= 212 && f < 405) bKey = "nov";
+    if (f >= 212 && f < 388) bKey = "nov";
     else if (f >= 995 && f < 1200) bKey = "up30";
     else if (f >= 1640) bKey = "vegas";
+    this.arena.boardGroup.visible = f < 1640;
     this.arena.boardMat.map = this.arena.boardTexs[bKey];
     this.arena.boardMat.needsUpdate = true;
+    this.arena.southHoopGroup.visible = cam.position.z < 5.0 && (f < 212 || f >= 234);
+    this.arena.calGroup.visible = f < 1360;
 
-    // Briefcase visibility & lid open animation (Beat 1 Hook & Beat 4)
-    const showCase = f < 220 || (f >= 748 && f < 935);
+    // Briefcase visibility & lid open animation (Beat 1 Hook drops at f150 & Beat 4)
+    const showCase = (f >= 150 && f < 212) || (f >= 756 && f < 935);
     this.arena.briefcaseGroup.visible = showCase;
     const bc = briefcaseAt(f);
     this.arena.briefcaseGroup.position.set(0, bc.y, 0.15);
     this.arena.briefcaseLid.rotation.x = -bc.open * 1.65;
+    this.arena.briefcaseCash.visible = bc.open > 0.04;
 
-    // Center trophy pedestal visible only during Beat 2 Cup Launch (f395..f560)
-    this.arena.trophyPedestal.visible = f >= 395 && f < 560;
+    // Center trophy pedestal visible only during Beat 2 Cup Launch (f388..f535)
+    this.arena.trophyPedestal.visible = f >= 388 && f < 535;
 
-    // Main orange basketball positions (Beat 3 camouflage & Beat 4 loose ball dive)
-    if (f >= 660 && f < 760) {
+    // Main orange basketball positions (Beat 3 red-floor camouflage & Beat 4 loose ball dive)
+    if (f >= 660 && f < 756) {
       this.arena.mainBall.visible = true;
-      this.arena.mainBall.position.set(0.1, 0.175, -0.35);
-    } else if (f >= 930 && f < 1005) {
+      this.arena.mainBall.position.set(-3.25, 0.175, -0.25);
+    } else if (f >= 932 && f < 1005) {
       const bounce = Math.abs(Math.sin(t * 7)) * 0.22;
       this.arena.mainBall.visible = true;
-      this.arena.mainBall.position.set(0.85, 0.175 + bounce, 0.25);
+      this.arena.mainBall.position.set(1.05, 0.175 + bounce, 0.45);
     } else {
-      this.arena.mainBall.visible = f < 220;
-      this.arena.mainBall.position.set(-0.62, 0.175, 0.65);
+      this.arena.mainBall.visible = f < 212;
+      this.arena.mainBall.position.set(-0.46, 0.175, 0.92);
     }
 
-    // Dunk ball in Beat 5 rim POV
+    // Dunk ball & rim vibration synchronized 100% with Jaylen's 2-hand dunk (f1060..1125)
     this.arena.dunkBall.visible = f >= 995 && f < 1145;
+    const ds = dunkStateAt(f);
     if (this.arena.dunkBall.visible) {
-      const du = clamp01((f - 1085) / 35);
-      const y = f < 1120 ? 1.8 + du * 0.85 : 2.65 - clamp01((f - 1120) / 14) * 1.45;
-      this.arena.dunkBall.position.set(0, y, -5.65);
+      this.arena.dunkBall.position.set(ds.ballX, ds.ballY, ds.ballZ);
+    }
+    if (this.arena.northRim) {
+      this.arena.northRim.position.y = 2.45 - Math.abs(ds.rimShake) * 0.35;
+      this.arena.northRim.rotation.x = ds.rimShake * 1.4;
     }
 
-    // VIP Lounge TV screen & practical PointLight #1
+    // April calendar visible only in Beat 2 sleepy bench
+    this.arena.calGroup.visible = f < 392;
+
+    // VIP Lounge TV broadcast glow from camera side (Method A: TV POV onto sofa)
     const tvActive = f >= 1185 && f < 1372;
     const tvBright = f >= 1270;
-    this.arena.tvMat.map = tvBright ? this.arena.tvTexs.bright : this.arena.tvTexs.dim;
-    this.arena.tvGlowLight.intensity = tvActive ? (tvBright ? 3.8 : 1.1) : 0;
+    this.arena.tvGlowLight.intensity = tvActive ? (tvBright ? 4.2 : 1.0) : 0;
 
-    // Las Vegas PointLight #2 & check subtle shine
-    this.arena.vegasLight.intensity = f >= 1640 ? 3.2 : 0;
+    // Las Vegas PointLight #2 & Beat 1 briefcase spotlight
+    if (f >= 152 && f < 212) {
+      this.arena.vegasLight.color.set("#ffd980");
+      this.arena.vegasLight.position.set(0.0, 2.6, 0.55);
+      this.arena.vegasLight.intensity = 4.5;
+    } else if (f >= 388 && f < 535) {
+      this.arena.vegasLight.color.set("#ffd075");
+      this.arena.vegasLight.position.set(0.85, 2.55, 0.45);
+      this.arena.vegasLight.intensity = 4.2;
+    } else if (f >= 756 && f < 932) {
+      this.arena.vegasLight.color.set("#ffd980");
+      this.arena.vegasLight.position.set(0.0, 2.5, 0.55);
+      this.arena.vegasLight.intensity = 4.2;
+    } else if (f >= 1362 && f < 1522) {
+      this.arena.vegasLight.color.set("#bfeaff");
+      this.arena.vegasLight.position.set(7.4, 3.4, 5.5);
+      this.arena.vegasLight.intensity = 4.6;
+    } else if (f >= 1640) {
+      this.arena.vegasLight.color.set("#ffda85");
+      this.arena.vegasLight.position.set(-0.9, 2.8, 12.6);
+      this.arena.vegasLight.intensity = 4.4;
+    } else {
+      this.arena.vegasLight.intensity = 0;
+    }
 
     // Crowd flashes & dust motes
     for (let i = 0; i < this.arena.crowdFlashes.length; i++) {
@@ -355,6 +394,7 @@ export class World {
       (sp.material as THREE.SpriteMaterial).opacity = cyc < 3 && tod > 0.5 ? (1 - cyc / 3) * 0.85 : 0;
     }
     for (const upd of this.arena.dustUpdates) upd(t);
+    this.arena.confettiUpdate(f);
     for (const fp of this.arena.fgProps) fp.mesh.visible = f >= fp.from && f <= fp.to;
 
     this.cast.update(1, f, cam);

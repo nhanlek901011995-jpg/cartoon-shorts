@@ -47,9 +47,9 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
   vec3 sideK = mix( vec3( 1.0 ), headTint, dark * clamp( g / max( min( uGrad * uGradK, 0.42 ), 1e-3 ), 0.0, 1.35 ) * 0.94 );
   float top = 1.0 + 0.05 * clamp( ( vMapUv.y - 0.69 ) / 0.11, -1.0, 1.0 ) * clamp( dot( sunV, upV ) * 2.0, 0.0, 1.0 ) * head;
   float lift = 1.0 + 0.04 * smoothstep( 0.0, 0.9, t );
-  float headSpec = pow( clamp( ndl, 0.0, 1.0 ), 3.2 ) * head * 0.06;
-  float headRim = smoothstep( 0.58, 0.96, r2 ) * smoothstep( 0.20, -0.35, ndl ) * head * 0.08;
-  float bodyRim = ( 1.0 - head ) * step( 0.27, vMapUv.y ) * smoothstep( 0.55, 0.94, r2b ) * smoothstep( 0.20, -0.35, ndlB ) * 0.065;
+  float headSpec = 0.0;
+  float headRim = smoothstep( 0.65, 0.96, r2 ) * smoothstep( 0.20, -0.35, ndl ) * head * 0.02;
+  float bodyRim = ( 1.0 - head ) * step( 0.27, vMapUv.y ) * smoothstep( 0.65, 0.94, r2b ) * smoothstep( 0.20, -0.35, ndlB ) * 0.015;
   vec2 b2 = normalize( uBounceDir + vec2( 1e-4, 0.0 ) );
   vec3 nSurf = normalize( mix( nBody, nHead, head ) );
   float bRim = smoothstep( 0.25, 0.92, dot( nSurf.xy, b2 ) ) * smoothstep( 0.35, 0.96, mix( r2b, r2, head ) ) * step( 0.27, vMapUv.y );
@@ -72,8 +72,8 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     float skin = step( 0.5, c1.a ) * step( 0.3, c1.r ) * step( c1.b + 0.12, c1.r ) * step( c1.g, c1.r + 0.02 );
     float torso = step( 0.27, vMapUv.y ) * step( vMapUv.y, 0.57 ) * step( 0.5, c1.a ) * step( 0.5, c2.a ) * step( 0.04, max( c1.r, max( c1.g, c1.b ) ) );
     float rim = warm * smoothstep( 0.1, 0.4, sl ) * edge * max( skin * head, torso ) * mix( 0.6, 1.0, sunVis );
-    float dayEdge = ( 1.0 - warm ) * smoothstep( 0.1, 0.4, sl ) * edge * torso * mix( 0.35, 1.0, sunVis );
-    float daySheen = ( 1.0 - warm ) * ( 1.0 - head ) * step( 0.27, vMapUv.y ) * smoothstep( 0.25, 0.85, t ) * mix( 0.25, 1.0, sunVis ) * 0.09;
+    float dayEdge = 0.0;
+    float daySheen = 0.0;
     outgoingLight += vec3( 0.95, 0.52, 0.16 ) * rim + vec3( 0.95, 0.97, 1.0 ) * ( dayEdge * 0.28 + daySheen );
   }
   #endif

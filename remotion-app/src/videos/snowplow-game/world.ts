@@ -31,17 +31,27 @@ export const loadKit = async (): Promise<Kit> => {
       return undefined;
     }
   };
-  const [helmet, tvCamera, football, cone] = await Promise.all([
+  const [helmet, tvCamera, football, cone, tractor, lawnmower, golfBag, sidelineBench, waterCooler] = await Promise.all([
     load("snowplow-game/models/helmet.glb"),
     load("snowplow-game/models/tv_camera.glb"),
     load("snowplow-game/models/football.glb"),
     load("snowplow-game/models/cone.glb"),
+    load("snowplow-game/models/tractor.glb"),
+    load("snowplow-game/models/lawnmower.glb"),
+    load("snowplow-game/models/golf_bag.glb"),
+    load("snowplow-game/models/sideline_bench.glb"),
+    load("snowplow-game/models/water_cooler.glb"),
   ]);
   const kit: Kit = {};
   if (helmet) kit.helmet = helmet;
   if (tvCamera) kit.tvCamera = tvCamera;
   if (football) kit.football = football;
   if (cone) kit.cone = cone;
+  if (tractor) kit.tractor = tractor;
+  if (lawnmower) kit.lawnmower = lawnmower;
+  if (golfBag) kit.golfBag = golfBag;
+  if (sidelineBench) kit.sidelineBench = sidelineBench;
+  if (waterCooler) kit.waterCooler = waterCooler;
   return kit;
 };
 
@@ -85,6 +95,7 @@ export class World {
   private cloudMaps: Record<LightKey, THREE.Texture[]>;
   private clouds: THREE.Mesh[] = [];
   private stadium: StadiumRig;
+  private specDummy = new THREE.Object3D();
 
   constructor(kit: Kit) {
     const R = this.root;
@@ -167,7 +178,7 @@ export class World {
     }
 
     this.stadium = buildStadium(R, kit);
-    this.cast = createCast(R);
+    this.cast = createCast(R, this.stadium.driverSeatMount);
   }
 
   private shotSun(id: number, s: ShotDef, L: LightPreset) {
@@ -284,6 +295,11 @@ export class World {
     const tr = tractorPosAt(f);
     this.stadium.tractorGroup.position.set(tr.x, 0, tr.z);
     this.stadium.tractorGroup.rotation.y = tr.rotY;
+    const hendOnTractor = f < 205 || (f >= 630 && f < 980) || f >= 1430;
+    this.stadium.driverLegs3D.visible = hendOnTractor;
+    this.stadium.driverArms3D.visible = hendOnTractor;
+    this.stadium.driverArms3D.rotation.z = tr.driving ? Math.sin(t * 6.5) * 0.035 : 0;
+    this.stadium.tractorGroup.updateMatrixWorld(true);
     this.stadium.brushCyl.rotation.x = tr.brushSpin;
     this.stadium.tractorSpray.visible = tr.driving;
     if (tr.driving) {
@@ -302,7 +318,7 @@ export class World {
 
     // ---- Football trajectory on 33-yard field goal (f926..972) ----
     if (f < 926) {
-      this.stadium.football.visible = f < 215 || f >= 360;
+      this.stadium.football.visible = f < 205 || f >= 360;
       this.stadium.football.position.set(KICK_SPOT[0], 0.16, KICK_SPOT[2]);
       this.stadium.football.rotation.set(0, 0.25, 0);
     } else if (f < 972) {
@@ -315,8 +331,8 @@ export class World {
     } else if (f >= 1430) {
       // Held by lonely kicker John Smith on the bench/sideline in Press Scrum
       this.stadium.football.visible = true;
-      this.stadium.football.position.set(-1.55, 0.92, 9.68);
-      this.stadium.football.rotation.set(0.3, 0.8, 0.2);
+      this.stadium.football.position.set(-0.55, 0.94, 8.62);
+      this.stadium.football.rotation.set(0.25, 0.25, 0.22);
     } else {
       this.stadium.football.visible = false;
     }
@@ -354,6 +370,32 @@ export class World {
         sp.visible = false;
       }
     });
+
+    // ---- 3D Instanced Winter Spectators (shivering -> cheering on sweep & 3-0 FG!) ----
+    const cheerBoost = f >= 948 ? 2.4 : f >= 820 ? 1.5 : 0.7;
+    const cheerFreq = f >= 948 ? 9.5 : 5.2;
+    const specs = this.stadium.crowdSpecs;
+    const dm = this.specDummy;
+    for (let i = 0; i < specs.length; i++) {
+      const sp = specs[i];
+      const bob = Math.abs(Math.sin(t * cheerFreq + sp.phase)) * sp.amp * cheerBoost;
+      dm.scale.setScalar(sp.sc);
+      dm.rotation.set(0, 0, 0);
+      dm.position.set(sp.x, sp.y + bob, sp.z);
+      dm.updateMatrix();
+      this.stadium.crowdBodies.setMatrixAt(i, dm.matrix);
+
+      dm.position.set(sp.x, sp.y + 0.38 * sp.sc + bob, sp.z);
+      dm.updateMatrix();
+      this.stadium.crowdHeads.setMatrixAt(i, dm.matrix);
+
+      dm.position.set(sp.x, sp.y + 0.42 * sp.sc + bob, sp.z);
+      dm.updateMatrix();
+      this.stadium.crowdBeanies.setMatrixAt(i, dm.matrix);
+    }
+    this.stadium.crowdBodies.instanceMatrix.needsUpdate = true;
+    this.stadium.crowdHeads.instanceMatrix.needsUpdate = true;
+    this.stadium.crowdBeanies.instanceMatrix.needsUpdate = true;
 
     this.cast.update(id, f, cam);
     return focus;

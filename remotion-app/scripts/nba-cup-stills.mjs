@@ -1,17 +1,21 @@
 // usage: node scripts/nba-cup-stills.mjs <outPrefix> <frame,frame,...> [scale] [subs:0|1]
 import fs from "node:fs";
+import path from "node:path";
 if (process.env.REMOTION_TMP) {
   fs.mkdirSync(process.env.REMOTION_TMP, { recursive: true });
   process.env.TEMP = process.env.TMP = process.env.REMOTION_TMP;
 }
 import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
-import path from "node:path";
 
 const [prefix, frames, scale = "0.5", subs = "0"] = process.argv.slice(2);
 fs.mkdirSync(path.dirname(path.resolve(prefix + "0.jpg")), { recursive: true });
-const browserExecutable = "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const chromiumOptions = { gl: "angle" };
+
+const isWin = process.platform === "win32";
+const winChrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const browserExecutable = isWin && fs.existsSync(winChrome) ? winChrome : undefined;
+const chromiumOptions = { gl: isWin ? "angle" : "swangle" };
+
 const serveUrl = await bundle({
   entryPoint: path.resolve(process.env.NBA_CUP_ENTRY ?? "src/entry_nba_cup.tsx"),
   publicDir: path.resolve("public"),
@@ -21,7 +25,7 @@ const composition = await selectComposition({
   serveUrl,
   id: "NbaCupShort",
   inputProps,
-  browserExecutable,
+  ...(browserExecutable ? { browserExecutable } : {}),
   chromiumOptions,
 });
 const onBrowserLog = (l) => {
@@ -39,7 +43,7 @@ for (const f of frames.split(",").map(Number)) {
     imageFormat: "jpeg",
     jpegQuality: 88,
     scale: Number(scale),
-    browserExecutable,
+    ...(browserExecutable ? { browserExecutable } : {}),
     chromiumOptions,
     timeoutInMilliseconds: 180000,
     onBrowserLog,

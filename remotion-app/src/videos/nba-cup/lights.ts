@@ -23,7 +23,7 @@ export const LIGHTS: Record<LightKey, LightPreset> = {
     blob: [0.60, 0.58, 0.72], actorShadow: true,
     top: "#3e7fd2", hor: "#b8d0ec", skyCurve: [0.0, 0.5, 0.6], fog: "#b8d0ec", fogNear: 25, fogFar: 300, sunDisc: "#000000",
     sunCol: "#ffebd0", sunI: 3.45, sky: "#b8d6ff", ground: "#7882a4", hemiI: 0.58,
-    bias: -0.00025, normalBias: 0.015,
+    bias: -0.0015, normalBias: 0.045,
   },
   golden: {
     az: 6, el: 7,
@@ -33,17 +33,17 @@ export const LIGHTS: Record<LightKey, LightPreset> = {
     blob: [0.72, 0.72, 0.92], actorShadow: true,
     top: "#6a4f8c", hor: "#ffd08a", skyCurve: [0.05, 0.6, 1.0], fog: "#efb489", fogNear: 50, fogFar: 380, sunDisc: "#ffcf9e",
     sunCol: "#ffab5e", sunI: 5.5, sky: "#d8b0b8", ground: "#564c6e", hemiI: 0.50,
-    bias: -0.0006, normalBias: 0.03,
+    bias: -0.0015, normalBias: 0.045,
   },
   night: {
     az: 42, el: 34,
-    lit: [0.95, 0.98, 1.12], shade: [0.16, 0.19, 0.32], lift: [0.04, 0.05, 0.11], lambert: 0.35, sideK: 0.80, term: 0.14,
-    charTint: [0.97, 0.98, 1.0], charShade: 0.82, charGrad: 0.11, bodyGrad: 0.25, sideTint: [0.76, 0.80, 0.98],
+    lit: [1.08, 1.10, 1.24], shade: [0.24, 0.28, 0.44], lift: [0.08, 0.10, 0.19], lambert: 0.35, sideK: 0.82, term: 0.14,
+    charTint: [0.98, 0.99, 1.0], charShade: 0.84, charGrad: 0.11, bodyGrad: 0.25, sideTint: [0.78, 0.82, 0.99],
     bounceCol: [0, 0, 0], bounceDir: [0, -1],
-    blob: [0.48, 0.50, 0.68], actorShadow: true,
-    top: "#0b1428", hor: "#1e3256", skyCurve: [0.0, 0.5, 0.85], fog: "#1a2b4a", fogNear: 35, fogFar: 320, sunDisc: "#d8e6ff",
-    sunCol: "#eef4ff", sunI: 2.85, sky: "#426096", ground: "#3b4b72", hemiI: 0.52,
-    bias: -0.00035, normalBias: 0.02,
+    blob: [0.52, 0.54, 0.72], actorShadow: true,
+    top: "#152447", hor: "#2e487a", skyCurve: [0.0, 0.5, 0.85], fog: "#24365e", fogNear: 24, fogFar: 180, sunDisc: "#d8e6ff",
+    sunCol: "#f2f6ff", sunI: 3.15, sky: "#5a7ec2", ground: "#485888", hemiI: 0.76,
+    bias: -0.0015, normalBias: 0.045,
   },
 };
 
