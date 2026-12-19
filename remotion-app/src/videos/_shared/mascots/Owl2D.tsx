@@ -7,6 +7,12 @@ import {
   normalizeAngle,
   projectCylinder,
 } from "./types";
+import {
+  blobPts,
+  computeScreenThickRad,
+  inkRingPath,
+  ptsToPath,
+} from "./inkUtils";
 
 const HAND_FILL = "#C68B59"; // Strict Hand Rule: locked fill color across all poses
 
@@ -228,12 +234,6 @@ export const Owl2D: React.FC<Mascot2DProps> = ({
   const clampedZone1Turn = Math.max(-1.05, Math.min(1.05, effectiveHeadTurn));
   const headShiftX = Math.sin(clampedZone1Turn) * 68;
   const faceScaleX = Math.max(0.56, Math.cos(clampedZone1Turn * 0.78));
-  const leftTuftX = 200 + 114 * Math.sin(-1.12 + clampedZone1Turn * 0.72);
-  const rightTuftX = 200 + 114 * Math.sin(1.12 + clampedZone1Turn * 0.72);
-  const leftTuftScaleX = Math.max(0.35, Math.cos(-0.2 + clampedZone1Turn * 0.55));
-  const rightTuftScaleX = Math.max(0.35, Math.cos(0.2 + clampedZone1Turn * 0.55));
-  const showLeftTuftZone1 = clampedZone1Turn < 0.88;
-  const showRightTuftZone1 = clampedZone1Turn > -0.88;
 
   const open = Math.max(0, Math.min(1, mouthOpen));
   const wAmt = Math.max(0, Math.min(1, walkAmount || (walkPhase !== 0 ? 1 : 0)));
@@ -332,38 +332,33 @@ export const Owl2D: React.FC<Mascot2DProps> = ({
   const renderBeakAndMouth = () => {
     const bx = 200;
     const by = 228;
+    const mOff = 8;
 
     if (open > 0.15) {
       const rx = 20 + open * 10;
       const ry = 22 + open * 22;
       return (
         <g>
-          <ellipse cx={bx} cy={by + 32} rx={rx} ry={ry} fill="#7A2220" stroke={MASCOT_INK} strokeWidth={5.5} />
-          <ellipse cx={bx} cy={by + 32 + ry * 0.45} rx={rx * 0.65} ry={ry * 0.35} fill="#E85A5A" />
+          <ellipse cx={bx} cy={by + 32 + mOff} rx={rx} ry={ry} fill="#7A2220" stroke={MASCOT_INK} strokeWidth={5.5} />
+          <ellipse cx={bx} cy={by + 32 + mOff + ry * 0.45} rx={rx * 0.65} ry={ry * 0.35} fill="#E85A5A" />
           <path
-            d={`M ${bx - 22} ${by + 4} Q ${bx} ${by - 12} ${bx + 22} ${by + 4} L ${bx} ${by + 28} Z`}
+            d={`M ${bx - 34} ${by + 2} Q ${bx} ${by - 24} ${bx + 34} ${by + 2} Q ${bx + 18} ${by + 30} ${bx} ${by + 44} Q ${bx - 18} ${by + 30} ${bx - 34} ${by + 2} Z`}
             fill="#F4A938"
             stroke={MASCOT_INK}
-            strokeWidth={5.5}
+            strokeWidth={6.5}
             strokeLinejoin="round"
           />
+          <path d={`M ${bx - 14} ${by - 1} L ${bx + 2} ${by - 12} L ${bx - 2} ${by + 16} Z`} fill="#FFE29E" />
+          <circle cx={bx - 10} cy={by + 4} r={2.8} fill={MASCOT_INK} opacity={0.75} />
+          <circle cx={bx + 10} cy={by + 4} r={2.8} fill={MASCOT_INK} opacity={0.75} />
         </g>
       );
     }
 
     return (
       <g>
-        <path
-          d={`M ${bx - 22} ${by + 4} Q ${bx} ${by - 12} ${bx + 22} ${by + 4} L ${bx} ${by + 28} Z`}
-          fill="#F4A938"
-          stroke={MASCOT_INK}
-          strokeWidth={5.5}
-          strokeLinejoin="round"
-        />
-        <path d={`M ${bx - 8} ${by + 1} L ${bx + 2} ${by - 5} L ${bx - 1} ${by + 10} Z`} fill="#FFE29E" />
-
         {expression === "smug" && (
-          <g>
+          <g transform={`translate(0, ${mOff})`}>
             <path
               d={`M ${bx - 34} ${by + 42} Q ${bx + 4} ${by + 58} ${bx + 44} ${by + 32} Q ${bx + 12} ${by + 74} ${bx - 34} ${by + 42} Z`}
               fill="#FFFFFF"
@@ -379,7 +374,7 @@ export const Owl2D: React.FC<Mascot2DProps> = ({
         )}
 
         {expression === "deadpan" && (
-          <g>
+          <g transform={`translate(0, ${mOff})`}>
             <path
               d={`M ${bx - 38} ${by + 56} Q ${bx} ${by + 30} ${bx + 38} ${by + 56} Q ${bx} ${by + 46} ${bx - 38} ${by + 56} Z`}
               fill="#7A2220"
@@ -400,6 +395,7 @@ export const Owl2D: React.FC<Mascot2DProps> = ({
 
         {expression === "curious" && (
           <path
+            transform={`translate(0, ${mOff})`}
             d={`M ${bx - 24} ${by + 50} Q ${bx - 8} ${by + 38} ${bx + 8} ${by + 50} Q ${bx + 20} ${by + 58} ${bx + 30} ${by + 44}`}
             fill="none"
             stroke={MASCOT_INK}
@@ -410,6 +406,7 @@ export const Owl2D: React.FC<Mascot2DProps> = ({
 
         {expression === "shock" && (
           <path
+            transform={`translate(0, ${mOff})`}
             d={`M ${bx - 40} ${by + 56} Q ${bx} ${by + 20} ${bx + 40} ${by + 56} Q ${bx} ${by + 78} ${bx - 40} ${by + 56} Z`}
             fill="#C93832"
             stroke={MASCOT_INK}
@@ -417,14 +414,63 @@ export const Owl2D: React.FC<Mascot2DProps> = ({
             strokeLinejoin="round"
           />
         )}
+
+        {/* Big comical chunky hooked beak drawn cleanly above mouth */}
+        <path
+          d={`M ${bx - 34} ${by + 2} Q ${bx} ${by - 24} ${bx + 34} ${by + 2} Q ${bx + 18} ${by + 30} ${bx} ${by + 44} Q ${bx - 18} ${by + 30} ${bx - 34} ${by + 2} Z`}
+          fill="#F4A938"
+          stroke={MASCOT_INK}
+          strokeWidth={6.5}
+          strokeLinejoin="round"
+        />
+        <path d={`M ${bx - 14} ${by - 1} L ${bx + 2} ${by - 12} L ${bx - 2} ${by + 16} Z`} fill="#FFE29E" />
+        <circle cx={bx - 10} cy={by + 4} r={2.8} fill={MASCOT_INK} opacity={0.75} />
+        <circle cx={bx + 10} cy={by + 4} r={2.8} fill={MASCOT_INK} opacity={0.75} />
       </g>
     );
   };
 
-  const headPath =
-    "M 200 66 C 288 64, 342 106, 346 192 C 358 268, 326 334, 200 338 C 74 334, 42 268, 54 192 C 58 106, 112 64, 200 66 Z";
-  const profileHeadPath =
-    "M 192 66 C 276 66, 330 108, 336 192 C 340 270, 304 334, 198 338 C 102 336, 60 272, 64 192 C 68 108, 118 66, 192 66 Z";
+  const thickRad = computeScreenThickRad(lightAngle);
+  const profileThickRad =
+    profileDir >= 0 ? thickRad : Math.atan2(Math.sin(thickRad), -Math.cos(thickRad));
+
+  const headPts = blobPts(
+    200,
+    202,
+    {
+      a: 148,
+      b: 136,
+      nTop: 1.76,
+      nBot: 2.34,
+      egg: 0.08,
+      asym: -0.05 * Math.cos(effectiveHeadTurn) + 0.03 * Math.sin(effectiveHeadTurn),
+      rot: 0.055,
+      noise: 0.024,
+      seed: 405,
+    },
+    72
+  );
+  const headPath = ptsToPath(headPts, true);
+  const headInk = inkRingPath(headPts, 3.2, 16.5, thickRad, 1.35, 41);
+
+  const profileHeadPts = blobPts(
+    200,
+    202,
+    {
+      a: 138,
+      b: 136,
+      nTop: 1.82,
+      nBot: 2.3,
+      egg: 0.075,
+      asym: 0.05,
+      rot: -0.045,
+      noise: 0.022,
+      seed: 409,
+    },
+    72
+  );
+  const profileHeadPath = ptsToPath(profileHeadPts, true);
+  const profileHeadInk = inkRingPath(profileHeadPts, 3.2, 16.0, profileThickRad, 1.35, 43);
   const torsoPath =
     "M 126 370 C 102 414, 90 480, 120 514 C 150 538, 250 538, 280 514 C 310 480, 298 414, 274 370 C 254 352, 146 352, 126 370 Z";
 
@@ -450,16 +496,6 @@ export const Owl2D: React.FC<Mascot2DProps> = ({
     if (headZone === "profile") {
       return (
         <g transform={`translate(200, 210) scale(${profileDir}, 1) translate(-200, -210)`}>
-          {/* Single near ear tuft */}
-          <path
-            d="M 132 104 C 106 54, 138 26, 178 58 C 192 68, 198 82, 200 92 Z"
-            fill="#B97B4A"
-            stroke={MASCOT_INK}
-            strokeWidth={8.8}
-            strokeLinejoin="round"
-            transform={`rotate(${-6 - accentMotion * 0.3}, 160, 88)`}
-          />
-
           <g clipPath={`url(#${uid}-profile-head-clip)`}>
             <rect x={48} y={60} width={310} height={286} fill="#C68B59" />
             {/* Cream facial disc on the front half */}
@@ -472,17 +508,18 @@ export const Owl2D: React.FC<Mascot2DProps> = ({
             {renderHeadShadow(profileDir > 0 ? headShadowOnRight : !headShadowOnRight, headShadowCover)}
           </g>
 
-          <path d={profileHeadPath} fill="none" stroke={MASCOT_INK} strokeWidth={9.5} strokeLinejoin="round" />
+          <path d={profileHeadInk} fill={MASCOT_INK} fillRule="evenodd" />
 
-          {/* Prominent curved orange beak jutting out in profile */}
+          {/* Big comical curved orange beak jutting out in profile */}
           <path
-            d="M 326 218 C 362 216, 376 238, 356 262 L 326 248 Z"
+            d="M 322 204 C 382 198, 408 236, 376 278 Q 352 268 322 258 Z"
             fill="#F4A938"
             stroke={MASCOT_INK}
-            strokeWidth={5.8}
+            strokeWidth={6.5}
             strokeLinejoin="round"
           />
-          <path d="M 332 224 L 352 230 L 336 238 Z" fill="#FFE29E" />
+          <path d="M 332 214 L 368 224 L 340 240 Z" fill="#FFE29E" />
+          <circle cx={346} cy={218} r={2.8} fill={MASCOT_INK} opacity={0.75} />
 
           {/* Single side eye with heavy eyelid + bloodshot vein */}
           {blink ? (
@@ -546,26 +583,6 @@ export const Owl2D: React.FC<Mascot2DProps> = ({
       const backShift = Math.sin(normalizeAngle(effectiveHeadTurn - Math.PI)) * 22;
       return (
         <g>
-          {/* Back of both brown ear tufts */}
-          <g transform={`translate(${backShift * 0.5}, 0)`}>
-            <path
-              d="M 86 114 C 58 64, 86 32, 128 62 C 142 70, 150 84, 154 92 Z"
-              fill="#A86D3E"
-              stroke={MASCOT_INK}
-              strokeWidth={8.8}
-              strokeLinejoin="round"
-              transform={`rotate(${-10 - accentMotion * 0.4}, 110, 96)`}
-            />
-            <path
-              d="M 314 114 C 340 72, 316 40, 272 64 C 258 72, 250 84, 246 92 Z"
-              fill="#A86D3E"
-              stroke={MASCOT_INK}
-              strokeWidth={8.8}
-              strokeLinejoin="round"
-              transform={`rotate(${16 + accentMotion * 0.4}, 290, 96)`}
-            />
-          </g>
-
           <g clipPath={`url(#${uid}-head-clip)`}>
             <rect x={36} y={60} width={328} height={284} fill="#BD8050" />
             {/* Layered V-feather markings on back of owl head */}
@@ -587,7 +604,7 @@ export const Owl2D: React.FC<Mascot2DProps> = ({
             </g>
             {renderHeadShadow(headShadowOnRight, headShadowCover)}
           </g>
-          <path d={headPath} fill="none" stroke={MASCOT_INK} strokeWidth={9.5} strokeLinejoin="round" />
+          <path d={headInk} fill={MASCOT_INK} fillRule="evenodd" />
         </g>
       );
     }
@@ -595,27 +612,6 @@ export const Owl2D: React.FC<Mascot2DProps> = ({
     // ZONE 1: FRONT TO 3/4 (< 60 deg) — Preserves exact v5 bựa owl face!
     return (
       <g>
-        {showLeftTuftZone1 && (
-          <path
-            d="M 86 114 C 58 64, 86 32, 128 62 C 142 70, 150 84, 154 92 Z"
-            fill="#B97B4A"
-            stroke={MASCOT_INK}
-            strokeWidth={8.8}
-            strokeLinejoin="round"
-            transform={`translate(${leftTuftX - 110}, 0) translate(110, 96) scale(${leftTuftScaleX}, 1) rotate(${-10 - accentMotion * 0.4}) translate(-110, -96)`}
-          />
-        )}
-        {showRightTuftZone1 && (
-          <path
-            d="M 314 114 C 340 72, 316 40, 272 64 C 258 72, 250 84, 246 92 Z"
-            fill="#B97B4A"
-            stroke={MASCOT_INK}
-            strokeWidth={8.8}
-            strokeLinejoin="round"
-            transform={`translate(${rightTuftX - 290}, 0) translate(290, 96) scale(${rightTuftScaleX}, 1) rotate(${16 + accentMotion * 0.4}) translate(-290, -96)`}
-          />
-        )}
-
         <g clipPath={`url(#${uid}-head-clip)`}>
           <rect x={36} y={60} width={328} height={284} fill="#C68B59" />
           <g transform={`translate(${200 + headShiftX}, 210) scale(${faceScaleX}, 1) translate(-200, -210)`}>
@@ -630,7 +626,7 @@ export const Owl2D: React.FC<Mascot2DProps> = ({
           {renderHeadShadow(headShadowOnRight, headShadowCover)}
         </g>
 
-        <path d={headPath} fill="none" stroke={MASCOT_INK} strokeWidth={9.5} strokeLinejoin="round" />
+        <path d={headInk} fill={MASCOT_INK} fillRule="evenodd" />
 
         <g transform={`translate(${200 + headShiftX}, 210) scale(${faceScaleX}, 1) translate(-200, -210)`}>
           {renderEyes()}
@@ -825,8 +821,8 @@ export const Owl2D: React.FC<Mascot2DProps> = ({
             </g>
           )}
 
-          {/* GIANT LUMPY BỰA OWL HEAD (3-Zone Rotation) */}
-          <g transform={`translate(0, 46) rotate(${headTilt}, 200, 324)`}>
+          {/* GIANT LUMPY BỰA OWL HEAD (3-Zone Rotation, enlarged 1.13x) */}
+          <g transform={`translate(0, 48) translate(200, 338) scale(1.13) translate(-200, -338) rotate(${headTilt}, 200, 324)`}>
             {renderHead()}
           </g>
         </g>

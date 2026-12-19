@@ -77,3 +77,13 @@ Before answering any message, modifying files, or running commands in this works
   4. **No-Sticker Integration:** Place 3D character planes on layer `NOINK`, render a ground contact shadow at `y ≈ 0.005`, and drive `lightAngle` via `computeScreenLightAngle(sunDirWorld, camPos, camLook)` so thin/thick calligraphic edges match scene lighting.
   5. **2K Close-Up Sharpness:** Prefer vector SVG overlay (resolution-independent) or rasterize 3D billboard planes at `≥ 1024×2048` (`SRGBColorSpace`) for sharp 2K (`1440×2560`) close-ups.
 - **Legacy 3D Characters (`ToonCharacter3D` — Frozen / Do Not Use for New Projects):** Keep `remotion-app/src/videos/_shared/toon-character/` untouched **only** so existing projects (`hardy-boyz`, `andre-the-giant`, `dog-insomnia`, `dog-signs`, `water-jug-physics`, etc.) continue to build and render. **NEVER** use `<ToonCharacter3D />` in new shorts.
+
+### 7. Channel Signature Rules (Mandatory in Every New Short)
+1. **Unified Visual DNA:** Every 2D character (`BeanCharacter2D`, `Raccoon2D`, `Owl2D`) uses warm espresso brown ink (`#312119`, never 100% pure black) + one-hemisphere calligraphic thick-thin head outlines (`3.0→15.5 px` / `3.2→16.5 px`) inside vibrant sun-lit 3D worlds.
+2. **Mascot Duo Cameos & Background Easter Egg:**
+   - **Mockery / Doubt beat (~15–20 s):** `Raccoon2D` (`armLeft="mug"`, `smug`/`deadpan`) pops in for `1.5–2.0 s` mocking the weird move.
+   - **The Turn & Analogy beat (~32–38 s):** `Owl2D` (`armRight="point"`, `smug`/`curious`) pops in for `1.5–2.5 s` on a **cream sketchpad board** (`#FFF9DF` / `#F6E9A8`, `#312119` border) explaining the everyday analogy with 2–3 simple 2D ink sketches.
+   - **Hidden Easter Egg:** Hide `Raccoon2D` peeking out once in the 3D background (window, bleachers, behind props/bushes) in every episode to drive comments and replays.
+3. **"Luckily / Unluckily" Signature Flip (Visual + Audio):**
+   - **"Luckily..."**: Close-up with bright **teal/warm-gold flash** + crisp CC0 *ding* SFX + `happy`/`smug` face.
+   - **"Unluckily..."**: Camera `kick` + snap shift to **dramatic red-orange/dark tone** + punchy CC0 *thud* SFX + blink-hidden snap (`4–6 frames`) to `deadpan`/`shock`.

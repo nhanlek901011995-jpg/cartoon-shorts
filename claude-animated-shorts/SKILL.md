@@ -51,6 +51,10 @@ The hook is a trailer, not an establishing scene: it must make a scrolling viewe
      - **The Turn & Analogy:** reveal why the weird move actually wins using a simple everyday analogy.
      - **Payoff / Callback:** the doubters eat their words; the "weirdo" turns out to be the smartest one in the room.
    - Never describe on screen what the viewer already sees.
+   - **Channel Signature Beats (MANDATORY in every new short):**
+     1. **Unified Visual DNA:** all 2D characters (`BeanCharacter2D`, `Raccoon2D`, `Owl2D`) share warm espresso brown ink (`#312119`, never 100% pure black) + one-hemisphere calligraphic thick-thin head outlines (`3.0→15.5 px` / `3.2→16.5 px`) inside vibrant sun-lit 3D worlds.
+     2. **Mascot Duo Cameos & Easter Egg:** `Raccoon2D` (`armLeft="mug"`, `smug`/`deadpan`) pops in for `1.5–2.0 s` on **Mockery / Doubt (~15–20 s)** + hides once peeking in the 3D background (window/bleachers/bushes); `Owl2D` (`armRight="point"`, `smug`/`curious`) pops in for `1.5–2.5 s` on **The Turn & Analogy (~32–38 s)** over a **cream sketchpad board** (`#FFF9DF` / `#F6E9A8`, `#312119` border) with 2–3 simple 2D ink sketches.
+     3. **"Luckily / Unluckily" Signature Flip:** *"Luckily..."* → close-up + bright **teal/warm-gold flash** + crisp CC0 *ding* + `happy`/`smug`; *"Unluckily..."* → camera `kick` + snap to **dramatic red-orange/dark tone** + punchy CC0 *thud* + blink-hidden snap (`4–6 f`) to `deadpan`/`shock`.
 3. **Voice.** Record or generate `voice.wav`, then make its word timings `words.json` (any speech-to-text with word times).
    - Put them in the project folder, e.g. `~/bridge-short/voice/`.
    - Hand-fix the word timings. Everything is timed to words.json.

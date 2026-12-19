@@ -7,6 +7,12 @@ import {
   normalizeAngle,
   projectCylinder,
 } from "./types";
+import {
+  blobPts,
+  computeScreenThickRad,
+  inkRingPath,
+  ptsToPath,
+} from "./inkUtils";
 
 const HAND_FILL = "#4A4E5D"; // Strict Hand Rule: locked fill color across all poses
 
@@ -222,14 +228,6 @@ export const Raccoon2D: React.FC<Mascot2DProps> = ({
   const clampedZone1Turn = Math.max(-1.05, Math.min(1.05, effectiveHeadTurn));
   const headShiftX = Math.sin(clampedZone1Turn) * 68;
   const faceScaleX = Math.max(0.56, Math.cos(clampedZone1Turn * 0.78));
-  const leftEarAngle = -1.12 + clampedZone1Turn * 0.72;
-  const rightEarAngle = 1.12 + clampedZone1Turn * 0.72;
-  const leftEarX = 200 + 114 * Math.sin(leftEarAngle);
-  const rightEarX = 200 + 114 * Math.sin(rightEarAngle);
-  const leftEarScaleX = Math.max(0.35, Math.cos(-0.2 + clampedZone1Turn * 0.55));
-  const rightEarScaleX = Math.max(0.35, Math.cos(0.2 + clampedZone1Turn * 0.55));
-  const showLeftEarZone1 = clampedZone1Turn < 0.88;
-  const showRightEarZone1 = clampedZone1Turn > -0.88;
   const tuftShiftX = Math.sin(clampedZone1Turn) * 26;
 
   // Motion & expressions
@@ -449,10 +447,71 @@ export const Raccoon2D: React.FC<Mascot2DProps> = ({
     );
   };
 
-  const headPath =
-    "M 200 72 C 288 70, 342 112, 346 196 C 358 272, 326 336, 200 340 C 74 336, 42 272, 54 196 C 58 112, 112 70, 200 72 Z";
-  const profileHeadPath =
-    "M 186 72 C 266 72, 316 114, 322 184 C 324 202, 360 218, 362 246 C 364 274, 330 294, 304 304 C 288 330, 246 340, 194 340 C 102 340, 62 278, 66 196 C 70 114, 118 72, 186 72 Z";
+  const thickRad = computeScreenThickRad(lightAngle);
+  const profileThickRad =
+    profileDir >= 0 ? thickRad : Math.atan2(Math.sin(thickRad), -Math.cos(thickRad));
+
+  const headPts = blobPts(
+    200,
+    206,
+    {
+      a: 148,
+      b: 134,
+      nTop: 1.78,
+      nBot: 2.38,
+      egg: 0.085,
+      asym: 0.055 * Math.cos(effectiveHeadTurn) + 0.03 * Math.sin(effectiveHeadTurn),
+      rot: -0.06,
+      noise: 0.024,
+      seed: 301,
+    },
+    72
+  );
+  const headPath = ptsToPath(headPts, true);
+  const headInk = inkRingPath(headPts, 3.2, 16.5, thickRad, 1.35, 31);
+
+  const profileBasePts = blobPts(
+    192,
+    206,
+    {
+      a: 132,
+      b: 134,
+      nTop: 1.82,
+      nBot: 2.34,
+      egg: 0.08,
+      asym: 0.03,
+      rot: -0.04,
+      noise: 0.022,
+      seed: 309,
+    },
+    72
+  );
+  const profileHeadPts = profileBasePts.map(([x, y], i) => {
+    const theta = (i / 72) * Math.PI * 2;
+    const diff = normalizeAngle(theta - 0.22);
+    const bulge = Math.exp(-((diff / 0.34) ** 2));
+    return [x + 50 * bulge, y + 8 * bulge] as [number, number];
+  });
+  const profileHeadPath = ptsToPath(profileHeadPts, true);
+  const profileHeadInk = inkRingPath(profileHeadPts, 3.2, 16.0, profileThickRad, 1.35, 37);
+
+  const frontNosePts = blobPts(
+    200,
+    236,
+    {
+      a: 30,
+      b: 22,
+      nTop: 2.1,
+      nBot: 2.4,
+      egg: -0.08,
+      asym: 0.05,
+      rot: -0.04,
+      noise: 0.02,
+      seed: 315,
+    },
+    36
+  );
+  const frontNosePath = ptsToPath(frontNosePts, true);
   const torsoPath =
     "M 132 376 C 108 416, 94 480, 124 514 C 154 538, 246 538, 276 514 C 306 480, 292 416, 268 376 C 248 358, 152 358, 132 376 Z";
 
@@ -499,19 +558,9 @@ export const Raccoon2D: React.FC<Mascot2DProps> = ({
     if (headZone === "profile") {
       return (
         <g transform={`translate(200, 210) scale(${profileDir}, 1) translate(-200, -210)`}>
-          {/* Single near ear slightly back on crown */}
-          <g transform="translate(-14, 2)">
-            <path
-              d="M 132 108 C 110 52, 144 28, 184 58 C 198 70, 204 86, 204 98 Z"
-              fill="#8E9AAF"
-              stroke={MASCOT_INK}
-              strokeWidth={9}
-              strokeLinejoin="round"
-            />
-            <path d="M 142 96 C 130 68, 148 54, 172 68 C 182 74, 188 84, 188 94 Z" fill="#E3D7D0" />
-          </g>
           {/* Bedhead fur spikes on top */}
           <path
+            transform="translate(0, 8)"
             d="M 192 74 L 186 40 L 210 66 L 228 38 L 234 72 L 254 56 L 244 80 Z"
             fill="#6A7387"
             stroke={MASCOT_INK}
@@ -536,11 +585,12 @@ export const Raccoon2D: React.FC<Mascot2DProps> = ({
             {renderHeadShadow(profileDir > 0 ? headShadowOnRight : !headShadowOnRight, headShadowCover)}
           </g>
 
-          <path d={profileHeadPath} fill="none" stroke={MASCOT_INK} strokeWidth={9.5} strokeLinejoin="round" />
+          <path d={profileHeadInk} fill={MASCOT_INK} fillRule="evenodd" />
 
-          {/* Button nose on snout tip */}
-          <ellipse cx={356} cy={238} rx={15} ry={12} fill={MASCOT_INK} />
-          <ellipse cx={352} cy={234} rx={4.5} ry={2.8} fill="#FFFFFF" opacity={0.65} />
+          {/* Big goofy bulbous nose on snout tip */}
+          <ellipse cx={372} cy={238} rx={25} ry={20} fill={MASCOT_INK} />
+          <ellipse cx={374} cy={243} rx={16} ry={10} fill="#3B3136" opacity={0.55} />
+          <ellipse cx={364} cy={230} rx={7.5} ry={4.5} fill="#FFFFFF" opacity={0.7} />
 
           {/* Single side eye retaining v5 bựa expression */}
           {blink ? (
@@ -616,31 +666,9 @@ export const Raccoon2D: React.FC<Mascot2DProps> = ({
       const backShift = Math.sin(normalizeAngle(effectiveHeadTurn - Math.PI)) * 22;
       return (
         <g>
-          {/* Back of both ears (solid grey fur, no pink inner ear) */}
-          <g transform={`translate(${backShift * 0.5}, 0)`}>
-            <path
-              d="M 86 130 C 56 68, 86 34, 134 62 C 154 72, 162 92, 162 106 Z"
-              fill="#7C889E"
-              stroke={MASCOT_INK}
-              strokeWidth={9}
-              strokeLinejoin="round"
-            />
-            <path d="M 96 106 Q 112 76 134 86" fill="none" stroke="#596378" strokeWidth={5} strokeLinecap="round" />
-            <g transform="rotate(14, 290, 96)">
-              <path
-                d="M 314 130 C 340 72, 314 40, 266 64 C 246 74, 238 92, 238 106 Z"
-                fill="#7C889E"
-                stroke={MASCOT_INK}
-                strokeWidth={9}
-                strokeLinejoin="round"
-              />
-              <path d="M 304 106 Q 288 76 266 86" fill="none" stroke="#596378" strokeWidth={5} strokeLinecap="round" />
-            </g>
-          </g>
-
           {/* Bedhead fur spikes on crown */}
           <path
-            transform={`translate(${backShift}, 0)`}
+            transform={`translate(${backShift}, 8)`}
             d="M 180 76 L 172 44 L 198 68 L 214 38 L 222 72 L 242 54 L 234 78 Z"
             fill="#6A7387"
             stroke={MASCOT_INK}
@@ -665,7 +693,7 @@ export const Raccoon2D: React.FC<Mascot2DProps> = ({
             />
             {renderHeadShadow(headShadowOnRight, headShadowCover)}
           </g>
-          <path d={headPath} fill="none" stroke={MASCOT_INK} strokeWidth={9.5} strokeLinejoin="round" />
+          <path d={headInk} fill={MASCOT_INK} fillRule="evenodd" />
         </g>
       );
     }
@@ -673,33 +701,8 @@ export const Raccoon2D: React.FC<Mascot2DProps> = ({
     // ZONE 1: FRONT TO 3/4 (< 60 deg) — Preserves exact v5 bựa face!
     return (
       <g>
-        {showLeftEarZone1 && (
-          <g transform={`translate(${leftEarX - 110}, 0) translate(110, 96) scale(${leftEarScaleX}, 1) translate(-110, -96)`}>
-            <path
-              d="M 86 130 C 56 68, 86 34, 134 62 C 154 72, 162 92, 162 106 Z"
-              fill="#8E9AAF"
-              stroke={MASCOT_INK}
-              strokeWidth={9}
-              strokeLinejoin="round"
-            />
-            <path d="M 96 114 C 82 82, 98 64, 126 76 C 138 80, 144 94, 144 104 Z" fill="#E3D7D0" />
-          </g>
-        )}
-        {showRightEarZone1 && (
-          <g transform={`translate(${rightEarX - 290}, 0) translate(290, 96) scale(${rightEarScaleX}, 1) rotate(14) translate(-290, -96)`}>
-            <path
-              d="M 314 130 C 340 72, 314 40, 266 64 C 246 74, 238 92, 238 106 Z"
-              fill="#8E9AAF"
-              stroke={MASCOT_INK}
-              strokeWidth={9}
-              strokeLinejoin="round"
-            />
-            <path d="M 304 114 C 316 84, 302 68, 274 78 C 262 82, 256 94, 256 104 Z" fill="#E3D7D0" />
-          </g>
-        )}
-
         <path
-          transform={`translate(${tuftShiftX}, 0)`}
+          transform={`translate(${tuftShiftX}, 8)`}
           d="M 180 76 L 172 44 L 198 68 L 214 38 L 222 72 L 242 54 L 234 78 Z"
           fill="#6A7387"
           stroke={MASCOT_INK}
@@ -725,7 +728,7 @@ export const Raccoon2D: React.FC<Mascot2DProps> = ({
           {renderHeadShadow(headShadowOnRight, headShadowCover)}
         </g>
 
-        <path d={headPath} fill="none" stroke={MASCOT_INK} strokeWidth={9.5} strokeLinejoin="round" />
+        <path d={headInk} fill={MASCOT_INK} fillRule="evenodd" />
 
         <g stroke={MASCOT_INK} strokeWidth={4.5} strokeLinecap="round">
           {clampedZone1Turn > -0.65 && (
@@ -744,8 +747,9 @@ export const Raccoon2D: React.FC<Mascot2DProps> = ({
 
         <g transform={`translate(${200 + headShiftX}, 210) scale(${faceScaleX}, 1) translate(-200, -210)`}>
           {renderEyes()}
-          <ellipse cx={200} cy={234} rx={18} ry={13} fill={MASCOT_INK} />
-          <ellipse cx={194} cy={229} rx={5.5} ry={3} fill="#FFFFFF" opacity={0.65} />
+          <path d={frontNosePath} fill={MASCOT_INK} />
+          <ellipse cx={204} cy={243} rx={18} ry={9} fill="#3B3136" opacity={0.55} />
+          <ellipse cx={190} cy={228} rx={9} ry={5} fill="#FFFFFF" opacity={0.7} />
           {renderMouth()}
         </g>
       </g>
@@ -931,8 +935,8 @@ export const Raccoon2D: React.FC<Mascot2DProps> = ({
             </g>
           )}
 
-          {/* GIANT LUMPY BỰA RACCOON HEAD (3-Zone Rotation) */}
-          <g transform={`translate(0, 46) rotate(${headTilt}, 200, 328)`}>
+          {/* GIANT LUMPY BỰA RACCOON HEAD (3-Zone Rotation, enlarged 1.13x) */}
+          <g transform={`translate(0, 48) translate(200, 342) scale(1.13) translate(-200, -342) rotate(${headTilt}, 200, 328)`}>
             {renderHead()}
           </g>
         </g>

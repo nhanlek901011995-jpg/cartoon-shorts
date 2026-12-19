@@ -91,7 +91,7 @@ export interface Mascot2DProps {
   style?: React.CSSProperties;
 }
 
-export const MASCOT_INK = "#251d20";
+export const MASCOT_INK = "#312119";
 export const MASCOT_BLUSH = "rgba(244, 146, 168, 0.42)";
 
 /** Normalize any angle in radians into [-Math.PI, Math.PI] */

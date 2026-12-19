@@ -45,6 +45,14 @@ export type {
 export { MascotsTestRig, mascotTestSchema } from "./MascotsTestRig";
 export type { MascotTestProps } from "./MascotsTestRig";
 export {
+  rnd,
+  blobPts,
+  ptsToPath,
+  inkRingPath,
+  computeScreenThickRad,
+} from "./inkUtils";
+export type { P2, BlobSpec } from "./inkUtils";
+export {
   DEFAULT_2D_PITCH_MIN_DEG,
   DEFAULT_2D_PITCH_MAX_DEG,
   DEFAULT_2D_MIN_Z_CLEARANCE,
