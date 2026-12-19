@@ -1,7 +1,11 @@
 import React from "react";
 import { Composition, registerRoot } from "remotion";
 import { BeanDudeSpinDemo } from "./videos/_shared/mascots/BeanDudePreview";
-import { MascotPlane3DDemo } from "./videos/_shared/mascots/MascotPlane3DDemo";
+import {
+  MASCOT_LIGHT_DEMO_DEFAULTS,
+  MascotPlane3DDemo,
+  mascotLightDemoSchema,
+} from "./videos/_shared/mascots/MascotPlane3DDemo";
 
 const RemotionRoot: React.FC = () => (
   <>
@@ -16,6 +20,8 @@ const RemotionRoot: React.FC = () => (
     <Composition
       id="BeanCharacter3D-LightDemo"
       component={MascotPlane3DDemo}
+      schema={mascotLightDemoSchema}
+      defaultProps={MASCOT_LIGHT_DEMO_DEFAULTS}
       durationInFrames={180}
       fps={30}
       width={1280}
