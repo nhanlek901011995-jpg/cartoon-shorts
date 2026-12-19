@@ -7,7 +7,7 @@ import { z } from "zod";
 import { zColor } from "@remotion/zod-types";
 import { BeanCharacter2D } from "./BeanCharacter2D";
 import { Raccoon2D } from "./Raccoon2D";
-import { MascotPlane3D } from "./MascotPlane3D";
+import { CharacterPlane3D } from "./CharacterPlane3D";
 import { getMascotMotion } from "./helpers";
 import { clampCameraLookFor2D, type Vec3 } from "./stage3d";
 
@@ -273,7 +273,7 @@ export const MascotPlane3DDemo: React.FC<Partial<MascotLightDemoProps>> = (rawPr
         </mesh>
 
         {/* Hero 1: kitchenGuy behind counter */}
-        <MascotPlane3D
+        <CharacterPlane3D
           position={[-0.1, 0, -0.2]}
           facingYaw={0.18}
           camPos={camPos}
@@ -296,10 +296,10 @@ export const MascotPlane3DDemo: React.FC<Partial<MascotLightDemoProps>> = (rawPr
               bob={motionA.bob * 0.45}
             />
           )}
-        </MascotPlane3D>
+        </CharacterPlane3D>
 
         {/* Hero 2: cowboy standing clear on left */}
-        <MascotPlane3D
+        <CharacterPlane3D
           position={[-1.45, 0, 0.15]}
           facingYaw={0.3}
           camPos={camPos}
@@ -322,10 +322,10 @@ export const MascotPlane3DDemo: React.FC<Partial<MascotLightDemoProps>> = (rawPr
               bob={motionB.bob * 0.4}
             />
           )}
-        </MascotPlane3D>
+        </CharacterPlane3D>
 
         {/* Mascot 3: earless Raccoon2D peeking near the right side */}
-        <MascotPlane3D
+        <CharacterPlane3D
           position={[1.72, 0, -0.15]}
           facingYaw={-0.35}
           camPos={camPos}
@@ -348,7 +348,7 @@ export const MascotPlane3DDemo: React.FC<Partial<MascotLightDemoProps>> = (rawPr
               bob={motionR.bob * 0.5}
             />
           )}
-        </MascotPlane3D>
+        </CharacterPlane3D>
       </ThreeCanvas>
 
       {/* Subtle top badge */}
@@ -366,7 +366,7 @@ export const MascotPlane3DDemo: React.FC<Partial<MascotLightDemoProps>> = (rawPr
           fontWeight: 700,
         }}
       >
-        MascotPlane3D — Spherical Head + Cylindrical Torso Normal Lighting + Real Cutout Shadows
+        CharacterPlane3D — Spherical Head + Cylindrical Torso Normal Lighting + Real Cutout Shadows
       </div>
     </AbsoluteFill>
   );
