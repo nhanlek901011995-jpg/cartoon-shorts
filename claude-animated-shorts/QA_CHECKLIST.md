@@ -1,7 +1,7 @@
 # Master QA Checklist — Cartoon 3D Shorts (Pre-Render & Post-Render Audit)
 
 > **Phạm vi áp dụng:** Mọi dự án video ngắn dọc 9:16 trong `cartoon-shorts/` (`Remotion + Three.js` 2D-in-3D toon style).  
-> **Nguồn chuẩn hợp nhất:** [`SKILL.md`](file:///c:/Projects/GEM/cartoon-shorts/claude-animated-shorts/SKILL.md), [`AUDIO_WORKFLOW_TEMPLATE.md`](file:///c:/Projects/GEM/NanoBanana_Video_Automation/AUDIO_WORKFLOW_TEMPLATE.md), [`QA_Audio_my_test.md`](file:///c:/Projects/GEM/NanoBanana_Video_Automation/QA_Audio_my_test.md), và các bài học thực chiến từ `ChristmasBanShort` (2026-11-28) & `SunglassesSpyShort` (2026-11-29).
+> **Nguồn chuẩn hợp nhất:** [`SKILL.md`](file:///c:/Projects/cartoon-shorts/claude-animated-shorts/SKILL.md), [`AUDIO_WORKFLOW_TEMPLATE.md`](file:///c:/Projects/GEM/NanoBanana_Video_Automation/AUDIO_WORKFLOW_TEMPLATE.md), [`QA_Audio_my_test.md`](file:///c:/Projects/GEM/NanoBanana_Video_Automation/QA_Audio_my_test.md), [`Custom_3_Metadata.md`](file:///c:/Projects/cartoon-shorts/docs/Custom_3_Metadata.md), và các bài học thực chiến từ `ChristmasBanShort` (2026-11-28), `SunglassesSpyShort` (2026-11-29) & `CharacterPlane3D` (2026-12-19).
 
 ---
 
@@ -11,11 +11,11 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
 
 1. **Mode 1 — `Pre-Render QA` (BẮT BUỘC trước khi render 2K):**
    - Thực hiện sau khi hoàn thành dựng cảnh 3D, nhân vật, camera, và mix âm thanh (`mix.wav`).
-   - Kiểm tra bằng `npx tsc`, script kiểm định audio (`qa_audio_test.py` / `QA_Audio_my_test.md` Mode B), và chụp **chỉ ảnh tĩnh (`npx remotion still`)** lưu tạm trong `C:\Projects\GEM\_tmp\<task-name>\` (**tuyệt đối 0 clip `.mp4` trong lúc kiểm tra từng cảnh**).
+   - Kiểm tra bằng `npx tsc`, script kiểm định audio (`qa_audio_test.py` / `QA_Audio_my_test.md` Mode B), và chụp **chỉ ảnh tĩnh (`npx remotion still`)** lưu tạm trong `c:\Projects\cartoon-shorts\_tmp\<task-name>\` (**tuyệt đối 0 clip `.mp4` trong lúc kiểm tra từng cảnh**).
    - Mục tiêu: Phát hiện sớm lỗi ánh sáng/bóng đổ, chất liệu phẳng, nhân vật cứng/đơ, chồng lấn 3D, lệch khung hình hero, hoặc lỗi âm thanh trước khi tốn ~10–15 phút render GPU.
 2. **Mode 2 — `Final Master QA` (BẮT BUỘC sau khi xuất 2K Master):**
    - Thực hiện ngay sau khi chạy `render_master.py` tạo file `<Name>_2K_nosubs.mp4`.
-   - Chạy `ffprobe`, [`short_qa.py`](file:///c:/Projects/GEM/cartoon-shorts/claude-animated-shorts/templates/scripts/short_qa.py), `ffmpeg ebur128`, kiểm tra `06_METADATA.md`, và trích frame kiểm tra thực tế từ file `.mp4` đầu ra.
+   - Chạy `ffprobe`, [`short_qa.py`](file:///c:/Projects/cartoon-shorts/claude-animated-shorts/templates/scripts/short_qa.py), `ffmpeg ebur128`, kiểm tra `06_METADATA.md`, và trích frame kiểm tra thực tế từ file `.mp4` đầu ra.
 
 > **Nguyên tắc đánh giá trung thực:** AI không được đánh dấu đạt (`PASS`) nếu chưa chạy lệnh/mở ảnh kiểm tra trực tiếp. Mọi hạng mục chưa đạt hoặc thiếu phải được liệt kê vào bảng **Gap-Fix (`P0 / P1 / P2`)** kèm file, frame và hướng sửa cụ thể.
 
@@ -27,8 +27,8 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
 
 - [ ] **Cấu trúc kịch bản bắt buộc (`Cinematic Escalation Formula` ONLY):** Kịch bản mới **BẮT BUỘC** theo **Mode 1 — Cinematic Underdog** (ngôi 3) hoặc **Mode 2 — Immersive POV `Imagine...`** (ngôi 2); **cấm dùng Formula A & Formula B cũ và không ép `"Luckily / Unluckily"`**. Kiểm tra đủ: Hook không tên riêng/năm tháng/thuật ngữ, `1–2` câu thoại trực tiếp ngắn (`4–9` từ), leo thang bằng thước đo mắt thấy, có nhịp ***False Proof*** ở giữa phim, đẩy giải thích xuống `10–14 s` cuối và cắt phựt (không outro/CTA).
 - [ ] **Channel Signature Check (Nhận diện kênh bắt buộc):** (1) Thống nhất mực nâu espresso `#312119` + nét đầu 1 bên dày – 1 bên mảnh cho `BeanCharacter2D` & 2 mascot không tai; (2) Có cameo `Raccoon2D` (False Proof/2nd Mockery `~0:20–0:36`, `mug`) + 1 Easter egg `Raccoon2D` ẩn hậu cảnh + cameo `Owl2D` (Late Mechanism Reveal `~0:47–0:58`, `point`) trên bảng giấy kem `#FFF9DF/#F6E9A8` viền `#312119`; (3) **False Proof → Climax Snap Flip** đúng flip màu/camera kick/SFX CC0 (*ding* xanh ngọc–vàng sáng ↔ *thud* cam đỏ–tối + chớp ẩn đổi mặt `4–6 f`).
-- [ ] **Giới hạn thời lượng (Hard Duration Cap):** Tổng độ dài voice/video sau [`tighten_voice.py`](file:///c:/Projects/GEM/cartoon-shorts/claude-animated-shorts/templates/scripts/tighten_voice.py) đạt mục tiêu **48–58 s** và **bắt buộc ≤ 60.0 s** (trừ khi user duyệt ngoại lệ có chủ đích).
-- [ ] **Độ dài kịch bản (`ScriptTTS.txt`):** **165–180 spoken words** (**hard cap 185 spoken words**, đếm cả số đã viết thành chữ, không tính vocal bursts), đã chạy `python tighten_voice.py --check-script` trước khi tạo TTS.
+- [ ] **Giới hạn thời lượng (Hard Duration Cap):** Tổng độ dài voice/video sau [`tighten_voice.py`](file:///c:/Projects/cartoon-shorts/claude-animated-shorts/templates/scripts/tighten_voice.py) đạt mục tiêu **48–58 s** và **bắt buộc ≤ 60.0 s** (trừ khi user duyệt ngoại lệ có chủ đích). *(Áp dụng cho Shorts 9:16; video dài 5–8 phút 16:9 đối chiếu theo [`LONGFORM_5_8MIN_PLAYBOOK.md`](file:///c:/Projects/cartoon-shorts/docs/LONGFORM_5_8MIN_PLAYBOOK.md).)*
+- [ ] **Độ dài kịch bản (`ScriptTTS.txt`):** **165–180 spoken words** (**hard cap 185 spoken words**, đếm cả số đã viết thành chữ, không tính vocal bursts), đã chạy `python tighten_voice.py --check-script` trước khi tạo TTS. *(Shorts 9:16; video dài 5–8 phút theo `LONGFORM_5_8MIN_PLAYBOOK.md`.)*
 - [ ] **Chuẩn TTS Gemini (No Invented Tags):** Không chèn tag tự chế (`<curious>`, `<excited>`, `<deadpan>`, `<pause>`, `[...]`); số/năm đều viết bằng chữ tiếng Anh; chỉ dùng tối đa 2–4 trong 13 vocal bursts hợp lệ (`<gasp>`, `<chuckle>`, `<sigh>`, ...).
 - [ ] **Nhịp giọng & khoảng lặng (`voice/voice.wav`):** Khoảng nghỉ giữa câu/từ tối đa **≤ 0.25 s** (~90% span có tiếng, tốc độ nói tự nhiên không lạm dụng `atempo`), cấu hình lưu đầy đủ trong `VOICE_GENERATION_CONFIG.md`.
 - [ ] **Frame 0 tự giải thích ở kích thước điện thoại:** Nhìn Frame 0 ở cỡ màn hình điện thoại trả lời được ngay *"Chuyện gì đang xảy ra?"* — chủ thể nguyên vẹn, chữ/biển hiệu lớn rõ ràng, không mở đầu bằng trang giấy chữ nhỏ hoặc vật thể bị cắt mép.
@@ -44,7 +44,7 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
 - [ ] **Bóng đổ thực ban ngày (Daytime Cast Shadows):** Bật `LIGHTS.day.actorShadow = true` và `mesh.castShadow = true` cho nhân vật/đạo cụ thực; bỏ bóng oval giả trùng lặp (`fxShadow`) khi đã có bóng đổ thật.
 - [ ] **Hạt bụi không khí, Tia nắng & Chuyển thời gian (Dust, Shafts & Time-of-Day):** Có bụi sáng lơ lửng (`makeDustMotes()`), tia nắng chéo/đèn rọi (`makeLightShaft()`), bóng mây trôi trên ngoại cảnh (`makeCloudShadow()`), chuyển thời gian mượt (`todAt` ngày → hoàng hôn → đêm) và vignette nhẹ (`GRADE_DAY2`) không làm tối góc nặng.
 - [ ] **Bóng râm loang tán cây / mái hiên & Mặt sạch ban đêm:** Với cảnh dưới tán lá/mái hiên, đặt `PlaneGeometry` bóng loang (`alphaTest: 0.5` + `customDepthMaterial`) dọc tia `sunPos → headPos` (`shadow.radius >= 4.0`). Ở cảnh đêm (`LIGHTS.night`), mặt nhân vật vẫn **trắng sạch** (không xám bùn), đèn pha/đèn đường rọi sáng rõ vùng trước mặt.
-- [ ] **Ánh sáng hắt màu từ nguồn sáng cận cảnh (Practical Color Bounce):** Khi nhân vật đứng cạnh màn hình, đèn LED, radio xanh, lửa hay biển phát sáng, bật `CHAR.uBounceCol` / `uBounceDir` (`bRim`) để ánh sáng màu hắt lên viền người và mặt.
+- [ ] **Ánh sáng hắt màu từ nguồn sáng cận cảnh (Practical `PointLight` Bounce):** Khi nhân vật đứng cạnh màn hình, đèn LED, radio xanh, lửa hay biển phát sáng, đặt **`PointLight` thực** (`0–2` `PointLight` mỗi shot) chiếu trực tiếp lên **`<CharacterPlane3D />`** (`normalProfile="bean"|"mascot"`, normal map đầu cầu + thân trụ) để ánh sáng màu ôm tự nhiên qua mặt và thân.
 - [ ] **Tách nền hậu cảnh & Đám đông (Backdrop Separation):** Đám đông/cây cối/tòa nhà nền giảm độ bão hòa ~22–25% và phủ lớp sương xanh tím nhẹ (`#d4dceb`) + DOF hợp lý để nhân vật chính bật hẳn ra phía trước.
 
 #### 2.2 Chất liệu Không gian & Dựng cảnh PBR (Materials & Set Dressing)
@@ -62,7 +62,7 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
 - [ ] **Ưu tiên `.glb` cho vật dụng phức tạp:** Các đạo cụ giàu chi tiết (mũ bảo hiểm có khung mặt, máy quay TV + chân máy, bóng khâu múi, laptop mở, vành + lưới rổ bóng rổ, xe cộ, dụng cụ cầm tay) nên dùng `.glb` thay vì ghép hộp primitive thô.
 - [ ] **Ngân sách VRAM GTX 1050 (3GB):** Tổng dung lượng toàn bộ `.glb` trong 1 video **≤ 2.5–3.0 MB**; load song song trong `loadKit()` kèm fallback hình khối cơ bản nếu lỗi tải.
 - [ ] **Chuẩn hóa `fitGlb()` & Góc khoe chi tiết:** Auto-scale theo chiều cao đích, đặt pivot chạm đáy (`y = 0`), bật `castShadow`/`receiveShadow` trên layer `0` (giữ viền `InkPass`), xóa sub-mesh thừa dính kèm (ví dụ quả bóng bay lơ lửng trong file hoop), và xoay góc **front-3/4** khoe rõ chi tiết 3D (như khung mặt mũ, bàn phím laptop).
-- [ ] **Bản quyền `.glb` (`cc_batbuoc.txt`):** Chỉ dùng CC0 hoặc CC BY 3.0; mọi file CC BY bắt buộc ghi đủ tên model, tác giả, link nguồn, license vào `cartoon-shorts/<id>-short/cc_batbuoc.txt`.
+- [ ] **Bản quyền `.glb` (`cc_batbuoc.txt`):** Chỉ dùng CC0 hoặc CC BY 3.0; mọi file CC BY bắt buộc ghi đủ tên model, tác giả, link nguồn, license vào `projects/<id>-short/cc_batbuoc.txt`.
 
 #### 2.4 Bố cục & Chống xuyên sàn (Set Separation & Floor Hygiene)
 - [ ] **Khoảng cách tách biệt các Set (X/Z Clearance):** Các bối cảnh liền kề có biên nền (`cobble`, `stone`, `plank`) giới hạn rõ ràng, không đè xuyên sang set bên cạnh, kết nối tự nhiên không để `void` trống rỗng.
@@ -73,8 +73,8 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
 ### Pillar 3 — Character Craft, Proportions, Living Motion & Action Physics (Nhân vật, Tỉ lệ, Biểu cảm & Vật lý)
 
 #### 3.1 Tạo hình, Tỉ lệ cơ thể & Tư thế (Silhouette, Proportions & Poses)
-- [ ] **Tỉ lệ đầu, Thân `capsulePts` & Chân khớp thực (`rig3d.ts`):** Đầu tròn dễ thương (`headBlob()` `b ≈ 1.0 * a`, `nTop ≈ 2.0`, `nBot ≈ 2.04`); đa dạng vóc dáng giữa các vai (`build`, `belly: 1.07–1.14`), ưu tiên thân `capsulePts()` ôm dáng kèm nếp gấp vải eo (`waist fold lines`) thay vì bầu dục phình; chân tay uốn cong tự nhiên và dùng khung xương `solveIK3D` / `drawHeroRig` khi đi/chạy/tương tác để **bàn chân bám đất không trượt**, đầu gối/khuỷu tay gập đúng khớp.
-- [ ] **Trang phục & Tóc/Mũ bám xoay đầu:** Mũ có viền cắt nâng cao (`0.23`), tóc mai cắt gọn trong viền đầu, chừa khoảng trán sạch cho lông mày; vẽ lại mũ & tóc bám đúng góc nghiêng/xoay đầu (`p.rot`) từng frame kèm viền highlight cạnh hướng sáng; dùng chi tiết trang phục phân biệt vai (`collar`, `plaid` cong theo thân, `capPanel`, `hairTufts`, `sunglasses` bo tròn có gradient trời).
+- [ ] **Khung chuẩn `BeanCharacter2D` + `CharacterPlane3D` (thay thế `rig3d.ts` cũ):** Nhân vật người mới **bắt buộc** dùng khung chuẩn `BeanCharacter2D` (`400×780`, đầu méo hữu cơ `blobPts`, thân pear-bean cao mảnh cổ/vai rộng sát dưới cằm, tay chân que dài mảnh) bọc trong **`<CharacterPlane3D />`**; neo đúng lòng bàn chân chạm sàn (`y = 0`) kèm bóng tiếp xúc mờ để đứng vững không trượt/bay. *(Ghi chú: `rig3d.ts` / `headBlob()` / `capsulePts()` / `solveIK3D` chỉ giữ làm tham khảo cho dự án Canvas2D legacy cũ.)*
+- [ ] **Trang phục, Tóc/Mũ bám xoay 360° & Nhận diện vai:** Chỉ tùy biến `hair`, `hat`, `glasses`, `facialHair`, `mouthProp`, `outfit`, `belt`, `holster` qua `preset`/`appearance`; đảm bảo tóc/mũ/áo gile/thắt lưng bám mượt cả 3 zone (`front` / `profile` / `back`) khi xoay (`clothesOnCylinder`) và phân biệt rõ các vai.
 - [ ] **Tư thế biểu cảm đa dạng & Tương tác đạo cụ thực:** Nhân vật không chỉ đứng thẳng đơ — có ngồi gập gối, quỳ, cúi, giơ tay chỉ trỏ, vươn người, và khi cầm/đặt vật thì tay chạm đúng vào đạo cụ 3D thực (`no air-hitting`).
 
 #### 3.2 Biểu cảm Khuôn mặt & Khẩu hình theo Tiếng (Expressions & Lip-Sync)
@@ -89,13 +89,16 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
 - [ ] **Tỉ lệ, mực nâu & nét 1 bên dày – 1 bên mảnh:** Đầu bean méo hữu cơ (`blobPts`), thân cao mảnh vai/cổ rộng sát dưới cằm, tay chân que dài mảnh; mực nâu espresso (`#312119`, không đen 100%); viền 1 bán cầu dày đậm – đối diện mảnh (`3.0→15.5 px` mặt, `3.4→13.5 px` thân).
 - [ ] **Xoay thân & xoay đầu 360° mượt (`torsoTurn`, `headFollowRatio`, `headTurnOffset`):** Kiểm tra đủ 3 zone (`front` / `profile` / `back`) không bị giật/lật mặt đột ngột, không đứt nét viền, phụ kiện (mũ, râu, áo gile, thắt lưng, bao súng) chiếu trên khối trụ (`clothesOnCylinder`) tự nhiên.
 - [ ] **Chuyển động sống tự nhiên (Living Motion):** Có `headTilt`, liếc mắt (`eyeLookX`/`eyeLookY`), chớp mắt `blink` (`4 frames`, `1.5–2.5 s`), lip-sync `mouthOpen` bám đúng `words.json`, và dùng `getMascotMotion` / `evaluateThreeBeatTurn` / `getHeadLeadsTorsoTurn` khi xoay.
-- [ ] **Ánh sáng & Tiếp đất:** Hướng sáng `lightAngle` khớp nguồn sáng cảnh; nếu đặt trên nền 3D Three.js thì đặt ở layer `NOINK` và có bóng chân tiếp đất (`fxBlob`).
+- [ ] **Ánh sáng 3D, Bóng cắt & Độ ổn định `<CharacterPlane3D />` (`_shared/mascots/CharacterPlane3D.tsx`, alias cũ `MascotPlane3D`):**
+  - Mọi nhân vật đứng trong sân khấu 3D bọc qua **`<CharacterPlane3D />`** (`alphaTest: 0.45`, `depthTest: true`, `normalProfile="bean"|"mascot"`, `customDepthMaterial` `THREE.DoubleSide` đổ bóng cắt silhouette thật, `contactShadow` tại `y = 0.004`, `noInkLayer={3}`, đồng bộ `lightAngle` qua `computeScreenLightAngle()`).
+  - Kiểm tra **0 chớp/nháy** khi phát preview (persistent `CanvasTexture`) và **0 mất hình/ô trống** khi render headless (`remotion still` / `remotion render`).
+  - Ngoại lệ: chỉ 2 popup UI 2D nổi ngoài không gian 3D trong `Overlays.tsx` (cameo góc `Raccoon2D` & bảng kem `Owl2D`) vẽ SVG 2D trực tiếp kèm `drop-shadow`.
 - [ ] **5 Quy tắc Camera 2D-trong-3D (`_shared/mascots/stage3d.ts`):**
   1. Billboard **chỉ xoay trục Y** (`computeActorBillboardYaw`, cấm xoay pitch trục X) và đồng bộ `torsoTurn` (`computeActorRelativeTurn`).
   2. Giới hạn góc pitch camera trong khoảng **`-18°` đến `+25°`** (`clampCameraLookFor2D`), tránh góc top-down `60–90°`.
-  3. Khoảng cách chiều sâu `≥ 0.25–0.35 m` giữa các nhân vật 2D (`checkActorClearance`), pivot neo tại đúng lòng bàn chân `y = 0`; dùng plane 3D (`alphaTest: 0.5`, `depthTest: true`) khi bị đồ 3D che hoặc SVG overlay (`project2DActorIn3D`) khi không bị che.
-  4. Chống "dán sticker": layer `NOINK`, bóng tiếp đất ở `y ≈ 0.005`, đồng bộ `lightAngle` qua `computeScreenLightAngle()`.
-  5. Giữ nét ở cận cảnh 2K: ưu tiên SVG overlay hoặc texture plane `≥ 1024×2048` (`SRGBColorSpace`).
+  3. Khoảng cách chiều sâu `≥ 0.25–0.35 m` giữa các nhân vật 2D (`checkActorClearance`), pivot neo tại đúng lòng bàn chân `y = 0`; dùng **`<CharacterPlane3D />`** (`alphaTest: 0.45`, `depthTest: true`) trong mọi cảnh 3D (hoặc SVG overlay `project2DActorIn3D` chỉ cho popup/sketchpad không bị che).
+  4. Chống "dán sticker": `noInkLayer={3}` (`NOINK`), bóng tiếp xúc tại `y = 0.004` + bóng cắt silhouette `customDepthMaterial`, đồng bộ `lightAngle` qua `computeScreenLightAngle()`.
+  5. Giữ nét ở cận cảnh 2K: ưu tiên SVG overlay (cho UI) hoặc `textureHeight={1024}` (`SRGBColorSpace`) trên `<CharacterPlane3D />`.
 
 #### 3.4 Blocking, Chống xuyên & Vật lý 4-Frame (Collision & Action Physics)
 - [ ] **Không nhân vật đi xuyên nhân vật (Entrance/Exit Clearance):** Nhân vật cũ đi ra hết khỏi tầm đứng trước khi nhân vật mới tiến vào.
@@ -131,7 +134,7 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
   - Gom mesh tĩnh bằng `Batch` / `batchStaticGroup()` (`mergeGeometries` + `matrixAutoUpdate = false`).
   - Dùng `THREE.InstancedMesh` (1 draw call) cho cây cỏ/đá/hạt lặp lại; tổng dung lượng `.glb` toàn cảnh `<= 2.5–3.0 MB`.
   - `sun.shadow.mapSize.set(2048, 2048)` (`shadow.radius = 4.5`); tối đa **`0–2` `PointLight`**.
-  - Cache key của `CanvasTexture` (`Pool` / `TexCache`) dùng trạng thái rời rạc (tuyệt đối không đưa `f` liên tục vào key).
+  - Cache key của `CanvasTexture` / `svgCanvasCache` (`Pool` / `TexCache` / `CharacterPlane3D`) dùng trạng thái rời rạc (tuyệt đối không đưa `f` liên tục vào key); **lượng tử hóa chuyển động (`qMotion`)** khi có nhiều `<CharacterPlane3D />` cùng lúc để trúng cache `svgCanvasCache` và render 2K nhanh, ổn định.
 - [ ] **Chuẩn viền mực 3D (`ink.ts` & `NOINK`):** Viền mực thế giới dùng `#030303` (`widthNear ~3.8 px` ở 1080p, tự scale khi xuất 2K 1440p); mọi billboard nhân vật, khóm cỏ `InstancedMesh`, hạt bụi, dải LED/hiệu ứng, bầu trời đặt đúng layer `NOINK`.
 - [ ] **Giải phóng bộ nhớ & Tắt nhiễu hạt:** Cleanup khi unmount gọi `EffectComposer.dispose()` và `(gl as THREE.WebGLRenderer).forceContextLoss()`; hiệu ứng `film grain` đặt **OFF** (tránh phình file lên ~900 MB và bệt nét khi nén YouTube).
 - [ ] **Kiểm soát phụ đề (`props_nosubs.json`):** Phụ đề xem thử tiếng Việt chỉ bật khi `!getRemotionEnvironment().isRendering` (Studio preview); file `src/videos/<id>/props_nosubs.json` chứa `{"subtitles": false}` để đảm bảo bản xuất 2K sạch chữ 100%.
@@ -140,11 +143,11 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
 
 ### Pillar 6 — Audio Workflow (Gate 1–7) & 8 Deterministic Tests (`QA_Audio_my_test.md`)
 
-- [ ] **Đủ bộ hồ sơ Gate 1–3 trong `cartoon-shorts/<id>-short/audio/`:**
+- [ ] **Đủ bộ hồ sơ Gate 1–3 trong `projects/<id>-short/audio/`:**
   `AUDIO_SPOTTING_MAP.md`, `AUDIO_CUE_SHEET.csv`, `AUDIO_ASSET_SHORTLIST.md`, `AUDIO_ASSET_INVENTORY.csv`, `LICENSE_SNAPSHOT.md`, `AUDIO_ASSET_ACQUISITION_REPORT.md`, `AUDIO_CUE_LINK_MAP.md`, `AUDIO_EDITING_HANDOFF.md`.
 - [ ] **Nguồn âm thanh hợp pháp & Link thật:** 100% âm thanh có bản quyền rõ ràng (ưu tiên **YouTube Studio Audio Library** và **Pixabay có khiên Content ID** / **Freesound CC0**), **tuyệt đối 0 âm thanh tổng hợp/AI tự chế**, mọi URL trỏ thẳng tới asset cụ thể (không bịa link).
 - [ ] **Nhạc nền Frame 0, Khoảng Lặng Vàng & Chống lặp vụn:** Nhạc nền chạy từ Frame 0 hợp tông kịch bản, độ dài file gốc $\ge$ thời lượng phân đoạn, cấm tile/loop mảnh ngắn $< 30\text{ s}$; chuyển nhạc bằng **Sound-Masking** (`fade 1.0–1.5 s`) và chèn **Golden Silence Dip** (`0.6–1.2 s`) trước câu chốt/cao trào (Rule 16).
-- [ ] **Duyệt người dùng & Ghi công:** 100% asset trong inventory đạt `USER_APPROVED` và khớp số lượng file trong `audio_assets/` (không để file trùng dư); ghi công CC BY 3.0 (cả audio lẫn 3D `.glb` nếu có) đầy đủ vào `cartoon-shorts/<id>-short/cc_batbuoc.txt`.
+- [ ] **Duyệt người dùng & Ghi công:** 100% asset trong inventory đạt `USER_APPROVED` và khớp số lượng file trong `audio_assets/` (không để file trùng dư); ghi công CC BY 3.0 (cả audio lẫn 3D `.glb` nếu có) đầy đủ vào `projects/<id>-short/cc_batbuoc.txt`.
 - [ ] **Đạt 8/8 Bài Test Âm Học (`qa_audio_test.py` + `QA_Audio_my_test.md` Mode B):**
   1. **Dead Air Test:** Không cắt trúng khoảng lặng đầu file (`slice_max >= -25.0 dBFS`); `silencedetect` (`-45 dB`, `d >= 1.5 s`) trên `mix.wav` = `0` khoảng câm.
   2. **Transient Alignment:** Cắt sát điểm nổ âm chính (`full_max - slice_max <= 3.0 dB`), không cắt mù tại `start: 0.0s`.
@@ -164,9 +167,9 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
 - [ ] **0 Render `.mp4` nháp:** Toàn bộ quá trình soi lỗi chỉ dùng `npx remotion still` lưu ảnh vào `_tmp/<task-name>/`.
 - [ ] **Độ phủ Still QA toàn bộ mạch truyện:** Đã chụp và kiểm tra tận mắt:
   - Chuỗi Hook (`f0`, `f30`, `f90`, `f150`).
-  - Toàn bộ điểm chuyển cảnh, điểm ra/vào của nhân vật, tất cả các beat chính (MCU/CU/Medium/Wide), và cả **góc máy sáng tạo / `.glb` hero props / ánh sáng thực**.
+  - Toàn bộ điểm chuyển cảnh, điểm ra/vào của nhân vật, tất cả các beat chính (MCU/CU/Medium/Wide), **góc máy sáng tạo / `.glb` hero props**, và xác nhận trực quan **`<CharacterPlane3D />`** (khối sáng–tối cầu/trụ trên mặt/thân từ đèn 3D & `PointLight`, bóng cắt silhouette trên sàn, và che khuất chiều sâu 3D thật phía sau đạo cụ).
   - Chuỗi 4 frame liên tiếp cho các pha hành động nhanh (vung búa, va chạm, bật nhảy, chớp mắt đổi biểu cảm).
-- [ ] **Đối chiếu Reference (`references/frames/`):** Đã ghép hoặc soi song song ít nhất 1–2 frame với [`references/frames/`](file:///c:/Projects/GEM/cartoon-shorts/claude-animated-shorts/references/frames/) (có thể dùng [`sbs_sheet.py`](file:///c:/Projects/GEM/cartoon-shorts/claude-animated-shorts/templates/scripts/sbs_sheet.py)) về độ sáng ngày/hoàng hôn, màu bóng tím dịu (`cool-lavender shade`), khối cel-shading mặt/áo, bụi sáng, độ nét ink và tỷ lệ đầu/người/khung hình 9:16; thực hiện ít nhất 1 vòng tự tinh chỉnh trước khi chốt.
+- [ ] **Đối chiếu Reference (`references/frames/`):** Đã ghép hoặc soi song song ít nhất 1–2 frame với [`references/frames/`](file:///c:/Projects/cartoon-shorts/claude-animated-shorts/references/frames/) (có thể dùng [`sbs_sheet.py`](file:///c:/Projects/cartoon-shorts/claude-animated-shorts/templates/scripts/sbs_sheet.py)) về độ sáng ngày/hoàng hôn, màu bóng tím dịu (`cool-lavender shade`), khối cel-shading mặt/áo, bụi sáng, độ nét ink và tỷ lệ đầu/người/khung hình 9:16; thực hiện ít nhất 1 vòng tự tinh chỉnh trước khi chốt.
 
 ---
 
@@ -174,9 +177,9 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
 
 - [ ] **Lệnh Render Chuẩn Đơn Nhất (`render_master.py`):**
   ```powershell
-  python "c:\Projects\GEM\cartoon-shorts\remotion-app\scripts\render_master.py" `
+  python "c:\Projects\cartoon-shorts\remotion-app\scripts\render_master.py" `
     --comp <CompId> `
-    --dest "c:\Projects\GEM\cartoon-shorts\<id>-short\<Name>_2K_nosubs.mp4" `
+    --dest "c:\Projects\cartoon-shorts\projects\<id>-short\<Name>_2K_nosubs.mp4" `
     --audio "public/<id>/mix.wav" `
     --entry "src/entry_<id>.tsx" `
     --props "src/videos/<id>/props_nosubs.json" `
@@ -186,14 +189,14 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
 - [ ] **Kiểm định File `.mp4` Thành Phẩm (`ffprobe` + `short_qa.py`):**
   ```powershell
   ffprobe -v error -show_entries format=duration,size,bit_rate:stream=codec_type,codec_name,width,height,r_frame_rate,channels,sample_rate -of json "<path_to_mp4>"
-  python "c:\Projects\GEM\cartoon-shorts\claude-animated-shorts\templates\scripts\short_qa.py" "<path_to_mp4>" "c:\Projects\GEM\_tmp\qa_sweep_<id>"
+  python "c:\Projects\cartoon-shorts\claude-animated-shorts\templates\scripts\short_qa.py" "<path_to_mp4>" "c:\Projects\cartoon-shorts\_tmp\qa_sweep_<id>"
   ```
   Xác nhận: `1440x2560`, `30/1 fps`, `h264`, bitrate `~30 Mbps`, `aac 48000 Hz stereo`, **0 black frames**, **0 unplanned white flashes**, **0 frozen spans >= 12 f**, và **0 subtitle cứng** trên canvas.
-- [ ] **Hồ sơ Đăng tải (`06_METADATA.md`):** Đã tạo `cartoon-shorts/<id>-short/06_METADATA.md` gồm 4 phương án tiêu đề, mô tả ngắn + copy-paste có mốc Chapters chuẩn xác, Call to Action, Hashtags/Tags, ghi công CC BY 3.0 (nếu có trong `cc_batbuoc.txt`), và trạng thái bản quyền âm thanh.
+- [ ] **Hồ sơ Đăng tải (`06_METADATA.md`):** Đã tạo `projects/<id>-short/06_METADATA.md` theo đúng chuẩn [`docs/Custom_3_Metadata.md`](file:///c:/Projects/cartoon-shorts/docs/Custom_3_Metadata.md) (Title candidates, Short Description, Hashtags/Tags, Music Search Curation, ghi công CC BY 3.0 nếu có trong `cc_batbuoc.txt`, và trạng thái bản quyền âm thanh).
 - [ ] **Vệ sinh & Ghi nhận Bộ nhớ:**
-  - `0` file `.mp4` lưu thừa trong `cartoon-shorts/remotion-app/out/`.
-  - Đã xóa sạch toàn bộ thư mục tạm kiểm tra trong `C:\Projects\GEM\_tmp\`.
-  - Đã cập nhật `docs/CURRENT_TASK.md` và `docs/SESSION_LOG.md`.
+  - `0` file `.mp4` lưu thừa trong `remotion-app/out/`.
+  - Đã xóa sạch toàn bộ thư mục tạm kiểm tra của task trong `c:\Projects\cartoon-shorts\_tmp\`.
+  - *(Tùy chọn nếu repo đang dùng)* Cập nhật `docs/CURRENT_TASK.md` và `docs/SESSION_LOG.md`.
 
 ---
 
