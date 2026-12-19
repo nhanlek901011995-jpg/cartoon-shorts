@@ -12,8 +12,8 @@ Keeps 100% of the channel's visual DNA so viewers coming from 9:16 Shorts immedi
 
 ---
 
-## 2. Script Structure — Multi-Chapter Formula B (`~850–1,250` Spoken Words)
-Do **not** stretch a 60-second joke into 6 minutes. Build a multi-chapter arc where every chapter resolves one question and opens the next:
+## 2. Script Structure — Multi-Chapter Cinematic Escalation (`~850–1,250` Spoken Words)
+Do **not** stretch a 60-second joke into 6 minutes, and do **not** use retired Formula A / Formula B or `"Luckily / Unluckily"` templates. Build a multi-chapter escalation arc using **measurable visual stakes**, **short direct character quotes (`4–9` words)**, ***False Proof* turns**, and **plain-language reveals**:
 
 1. **Cold Open Hook (`0:00–0:35`):** Present the absurd paradox or central mystery immediately and promise the big turn.
 2. **Chapters 1–3 — Escalating Layers / Common Myths (`~60–90 s` each):** Explore 3 distinct misconceptions, experiments, or biographical milestones. End each chapter with a **mini-cliffhanger** leading straight into the next.
@@ -39,9 +39,9 @@ Keep the **exact same visual identity** locked in `CLAUDE.md` Sections 6 & 7:
   4. Layer `NOINK`, ground contact shadow at `y ≈ 0.005`, synced `lightAngle` (`computeScreenLightAngle`).
   5. Sharp vector SVG overlay or `≥ 1024×2048` `SRGBColorSpace` plane textures.
 - **Scaled Mascot Duo & Signature Frequency (for 5–8 min pacing):**
-  - **`Raccoon2D` (earless, `#312119`):** `2–3` brief doubt/mockery cameos (`1.5–2.5 s`, `armLeft="mug"`, `smug`/`deadpan`) at major misconceptions + **`1` hidden 3D background Easter egg** per episode.
-  - **`Owl2D` (earless, `#312119`):** `2–3` explainer cameos (`2.0–4.0 s`, `armRight="point"`) on the **cream sketchpad board** (`#FFF9DF` / `#F6E9A8`, `#312119` border) drawing 2–3 simple 2D ink diagrams to create refreshing *3D → 2D paper → 3D* visual resets.
-  - **`"Luckily / Unluckily"` Signature Flip:** Use **`1–2` times** at the sharpest ironic turns so the teal/gold *ding* ↔ red-orange/dark *thud* contrast stays punchy and never feels repetitive.
+  - **`Raccoon2D` (earless, `#312119`):** `2–3` brief False Proof / mockery cameos (`1.5–2.5 s`, `armLeft="mug"`, `smug`/`deadpan`) at major misconceptions + **`1` hidden 3D background Easter egg** per episode.
+  - **`Owl2D` (earless, `#312119`):** `2–3` explainer cameos (`2.0–4.0 s`, `armRight="point"`) on the **cream sketchpad board** (`#FFF9DF` / `#F6E9A8`, `#312119` border) drawing 2–3 simple 2D ink diagrams during late chapter mechanism reveals to create refreshing *3D → 2D paper → 3D* visual resets.
+  - **False Proof → Climax Snap Flip:** Use **`1–2` times** at the sharpest ironic turns so the smug teal/gold *ding* ↔ red-orange/dark *impact/thud* contrast stays punchy and never feels repetitive.
 
 ---
 

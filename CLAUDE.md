@@ -57,8 +57,8 @@ Before answering any message, modifying files, or running commands in this works
 - **Exemptions**: Assets that are 100% free from attribution requirements (e.g., CC0 Public Domain, YouTube Audio Library "No attribution required", Pixabay Content License) do not require entry in `cc_batbuoc.txt`.
 
 ### 5. Strict ≤ 60-Second Duration, Word Budget & Mandatory Script Formula (9:16 Shorts)
-- **Format Routing:** The `≤ 60.0 s` ceiling, `165–180` (`185` max) word budget, and single-arc Formula B below apply strictly to **9:16 Vertical Shorts**. For **5–8 minute 16:9 Long-Form videos**, follow [`docs/LONGFORM_5_8MIN_PLAYBOOK.md`](docs/LONGFORM_5_8MIN_PLAYBOOK.md) (multi-chapter Formula B, `~850–1,250` words, `~2.4–2.9 w/s`, scaled mascot cameos, chunked/Colab `2560×1440` render) while keeping Sections 6 (`BeanCharacter2D` / `stage3d.ts`) and 7 visual DNA intact.
-- **Mandatory Script Formula (Formula B ONLY):** All **new** shorts MUST be written using **Formula B — Underdog / Weird Genius** (`Hook → Weird Move & Contrast → Mockery / Doubt → "Luckily ... / Unluckily ..." → The Turn & Analogy → Payoff / Callback`). **Do NOT use Formula A** (retired/legacy).
+- **Format Routing:** The `≤ 60.0 s` ceiling, `165–180` (`185` max) word budget, and single-arc **Cinematic Escalation Formula** below apply strictly to **9:16 Vertical Shorts**. For **5–8 minute 16:9 Long-Form videos**, follow [`docs/LONGFORM_5_8MIN_PLAYBOOK.md`](docs/LONGFORM_5_8MIN_PLAYBOOK.md) (multi-chapter Cinematic Escalation, `~850–1,250` words, `~2.4–2.9 w/s`, scaled mascot cameos, chunked/Colab `2560×1440` render) while keeping Sections 6 (`BeanCharacter2D` / `stage3d.ts`) and 7 visual DNA intact.
+- **Mandatory Script Formula (`Cinematic Escalation Formula` ONLY):** All **new** shorts MUST follow [`claude-animated-shorts/SKILL.md`](claude-animated-shorts/SKILL.md) **Mode 1 — Cinematic Underdog** (3rd person) or **Mode 2 — Immersive POV** (`Imagine...`, 2nd person): **zero names/dates/jargon in the Hook**, **measurable visual escalation**, **`1–2` short direct quotes (`4–9` words)**, a midpoint ***False Proof*** (hero looks 100% wrong), and **Late Mechanism Reveal in the final `10–14 s`** cut cold with zero outro/CTA. **Do NOT use retired Formula A or Formula B, and do NOT force `"Luckily / Unluckily"` templates.**
 - **Hard Ceiling**: Every Cartoon 3D Short MUST be strictly **≤ 60.0 s** (target **48–58 s**) after Gemini TTS + `tighten_voice.py`.
 - **Spoken Word Budget**: Write **165–180 spoken words** (**hard cap 185 spoken words**), counting spelled-out numbers as spoken words and excluding the 13 valid `<vocal>` bursts.
 - **Automated Gates**:
@@ -83,9 +83,9 @@ Before answering any message, modifying files, or running commands in this works
 ### 7. Channel Signature Rules (Mandatory in Every New Short)
 1. **Unified Visual DNA:** Every 2D character (`BeanCharacter2D`, `Raccoon2D`, `Owl2D`) uses warm espresso brown ink (`#312119`, never 100% pure black) + one-hemisphere calligraphic thick-thin head outlines (`3.0→15.5 px` / `3.2→16.5 px`) inside vibrant sun-lit 3D worlds.
 2. **Mascot Duo Cameos & Background Easter Egg:**
-   - **Mockery / Doubt beat (~15–20 s):** `Raccoon2D` (`armLeft="mug"`, `smug`/`deadpan`) pops in for `1.5–2.0 s` mocking the weird move.
-   - **The Turn & Analogy beat (~32–38 s):** `Owl2D` (`armRight="point"`, `smug`/`curious`) pops in for `1.5–2.5 s` on a **cream sketchpad board** (`#FFF9DF` / `#F6E9A8`, `#312119` border) explaining the everyday analogy with 2–3 simple 2D ink sketches.
+   - **False Proof / 2nd Mockery beat (`~0:20–0:36`):** `Raccoon2D` (`armLeft="mug"`, `smug`/`deadpan`) pops in for `1.5–2.0 s` mocking the hero when they look wrong.
+   - **Late Mechanism Reveal (`~0:47–0:58`):** `Owl2D` (`armRight="point"`, `smug`/`curious`) pops in for `1.5–2.5 s` on a **cream sketchpad board** (`#FFF9DF` / `#F6E9A8`, `#312119` border) explaining the mechanism in plain language with 2–3 simple 2D ink sketches.
    - **Hidden Easter Egg:** Hide `Raccoon2D` peeking out once in the 3D background (window, bleachers, behind props/bushes) in every episode to drive comments and replays.
-3. **"Luckily / Unluckily" Signature Flip (Visual + Audio):**
-   - **"Luckily..."**: Close-up with bright **teal/warm-gold flash** + crisp CC0 *ding* SFX + `happy`/`smug` face.
-   - **"Unluckily..."**: Camera `kick` + snap shift to **dramatic red-orange/dark tone** + punchy CC0 *thud* SFX + blink-hidden snap (`4–6 frames`) to `deadpan`/`shock`.
+3. **False Proof → Climax Snap Flip (Visual + Audio):**
+   - **False Proof beat:** Smug bright **teal/warm-gold beat** + crisp CC0 *ding* SFX + `smug`/`happy` face.
+   - **Climax snap:** Camera `kick` + snap shift to **dramatic red-orange/dark tone** + punchy CC0 *impact/thud* SFX + blink-hidden snap (`4–6 frames`) to `shock`/`deadpan`.

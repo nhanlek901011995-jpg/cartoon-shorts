@@ -42,19 +42,25 @@ The hook is a trailer, not an establishing scene: it must make a scrolling viewe
 ## Pipeline
 1. **Topic and facts.** Pick one surprising true story with a physical cause and effect (it should be visual), plus a simple everyday analogy that explains it.
    - Write the facts with their source at the top of `SCRIPT.md`.
-2. **Script** (strictly ≤ 60 s after tightening: target 48–58 s, **165–180 spoken words**, **hard cap 185 spoken words**, 10–12 punchy lines; empirical Gemini TTS tightened rate 3.15–3.75 w/s, median 3.45 w/s). **ALWAYS use Formula B (do NOT use Formula A — retired/legacy):**
-   - **Formula B — Underdog / Weird Genius (MANDATORY for all new shorts)** ("weird move → laughed at → smartest person in the room"):
-     - **Hook:** the weird behavior + high stakes in one line ("Everyone laughed when a 100-kilo boxer skipped weights to sit motionless at the bottom of a pool.").
-     - **Weird Move & Contrast:** show the eccentric method side-by-side against conventional brute force.
-     - **Mockery / Doubt:** the crowd, experts, or rival laugh and predict an easy defeat.
-     - **Deadpan double line:** "Luckily ... / Unluckily ...".
-     - **The Turn & Analogy:** reveal why the weird move actually wins using a simple everyday analogy.
-     - **Payoff / Callback:** the doubters eat their words; the "weirdo" turns out to be the smartest one in the room.
+2. **Script** (strictly ≤ 60 s after tightening: target 48–58 s, **165–180 spoken words**, **hard cap 185 spoken words**, 10–12 punchy lines; empirical Gemini TTS tightened rate 3.15–3.75 w/s, median 3.45 w/s). **ALWAYS use the `Cinematic Escalation Formula` below (Formula A and Formula B are retired/legacy — do NOT use `"Luckily / Unluckily"` templates):**
+   - **Global Writing Rules:** Zero proper names, dates, or academic jargon in the hook (use everyman roles like *"the youngest engineer"*, *"the inventor"*, *"the guy in the corner"*). Use concrete **visual, measurable scales** (e.g. finger-wide → coin → sheet of paper → snake; zero ripples → 1 ball → all 8 balls). Include **1–2 short direct character quotes (`4–9` words)**. Push any explanation strictly into the **final `10–14 s`** — **cut cold** on the last line with **zero outro/CTA**.
+   - **Mode 1 — Cinematic Underdog (3rd person):**
+     - **`0:00–0:04` Cold Hook:** One absurd visual action + stakes (no names, dates, or jargon).
+     - **`0:04–0:18` Stakes & 1st Mockery:** Show the conventional method winning early + a short direct quote (`4–9` words) mocking the hero.
+     - **`0:18–0:36` Measurable Visual Escalation & *False Proof*:** Escalate with visible props until the hero looks 100% wrong (*False Proof*), capped by a 2nd sharper mockery line.
+     - **`0:36–0:47` Climax / Disaster:** The "right" side breaks dramatically or the warning proves fatally true.
+     - **`0:47–0:59` Late Mechanism Reveal:** Plain-language `"You see, ..."` reveal in 2–3 tight lines (or let the climax speak for itself) — cut cold.
+   - **Mode 2 — Immersive POV (`Imagine...`, 2nd person):**
+     - **`0:00–0:04` Paradox Hook:** One impossible rule or twist + high tension.
+     - **`0:04–0:20` False Paradise:** Drop the viewer straight into the scene (*"Imagine your boss..."*) + a short internal quote (`4–9` words).
+     - **`0:20–0:38` Creeping Concrete Clues & Acceptance:** Stack quiet visual red flags while the viewer relaxes and buys into the trap.
+     - **`0:38–0:46` Sudden Shock:** The benchmark disappears / the trap snaps shut.
+     - **`0:46–0:59` Late `"You see, ..."` Reveal:** Cold, plain-language twist explaining the real mechanism — cut cold.
    - Never describe on screen what the viewer already sees.
    - **Channel Signature Beats (MANDATORY in every new short):**
-     1. **Unified Visual DNA:** all 2D characters (`BeanCharacter2D`, `Raccoon2D`, `Owl2D`) share warm espresso brown ink (`#312119`, never 100% pure black) + one-hemisphere calligraphic thick-thin head outlines (`3.0→15.5 px` / `3.2→16.5 px`) inside vibrant sun-lit 3D worlds.
-     2. **Mascot Duo Cameos & Easter Egg:** `Raccoon2D` (`armLeft="mug"`, `smug`/`deadpan`) pops in for `1.5–2.0 s` on **Mockery / Doubt (~15–20 s)** + hides once peeking in the 3D background (window/bleachers/bushes); `Owl2D` (`armRight="point"`, `smug`/`curious`) pops in for `1.5–2.5 s` on **The Turn & Analogy (~32–38 s)** over a **cream sketchpad board** (`#FFF9DF` / `#F6E9A8`, `#312119` border) with 2–3 simple 2D ink sketches.
-     3. **"Luckily / Unluckily" Signature Flip:** *"Luckily..."* → close-up + bright **teal/warm-gold flash** + crisp CC0 *ding* + `happy`/`smug`; *"Unluckily..."* → camera `kick` + snap to **dramatic red-orange/dark tone** + punchy CC0 *thud* + blink-hidden snap (`4–6 f`) to `deadpan`/`shock`.
+     1. **Unified Visual DNA:** all 2D characters (`BeanCharacter2D`, earless `Raccoon2D`, earless `Owl2D`) share warm espresso brown ink (`#312119`, never 100% pure black) + one-hemisphere calligraphic thick-thin head outlines (`3.0→15.5 px` / `3.2→16.5 px`) inside vibrant sun-lit 3D worlds.
+     2. **Mascot Duo Cameos & Easter Egg:** `Raccoon2D` (`armLeft="mug"`, `smug`/`deadpan`) pops in for `1.5–2.0 s` on **False Proof / 2nd Mockery (`~0:20–0:36`)** + hides once peeking in the 3D background (window/bleachers/bushes); `Owl2D` (`armRight="point"`, `smug`/`curious`) pops in for `1.5–2.5 s` on the **Late Mechanism Reveal (`~0:47–0:58`)** over a **cream sketchpad board** (`#FFF9DF` / `#F6E9A8`, `#312119` border) with 2–3 simple 2D ink sketches.
+     3. **False Proof → Climax Snap Flip (Visual + Audio):** **False Proof** → smug bright teal/warm-gold beat + crisp CC0 *ding* + `smug`/`happy`; **Climax** → camera `kick` + snap to **dramatic red-orange/dark tone** + punchy CC0 *impact/thud* + blink-hidden snap (`4–6 f`) to `shock`/`deadpan`.
 3. **Voice.** Record or generate `voice.wav`, then make its word timings `words.json` (any speech-to-text with word times).
    - Put them in the project folder, e.g. `~/bridge-short/voice/`.
    - Hand-fix the word timings. Everything is timed to words.json.
