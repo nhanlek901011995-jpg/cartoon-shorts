@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useThree } from "@react-three/fiber";
 import { renderToStaticMarkup } from "react-dom/server";
-import { continueRender, delayRender } from "remotion";
+import { continueRender, delayRender, useRemotionEnvironment } from "remotion";
 import * as THREE from "three";
 import {
   computeActorBillboardYaw,
@@ -13,8 +13,8 @@ import {
 export type CharacterNormalProfile = "bean" | "mascot" | "flat";
 
 const normalMapCache = new Map<string, THREE.CanvasTexture>();
-const svgTextureCache = new Map<string, THREE.CanvasTexture>();
-const MAX_TEX_CACHE = 48;
+const svgCanvasCache = new Map<string, HTMLCanvasElement>();
+const MAX_CANVAS_CACHE = 96;
 
 let contactShadowTex: THREE.CanvasTexture | null = null;
 const getContactShadowTexture = (): THREE.CanvasTexture => {
@@ -140,12 +140,10 @@ const normalizeSvgMarkup = (raw: string, outW: number, outH: number): string => 
 };
 
 const evictOldestIfNeeded = () => {
-  if (svgTextureCache.size <= MAX_TEX_CACHE) return;
-  const oldestKey = svgTextureCache.keys().next().value;
+  if (svgCanvasCache.size <= MAX_CANVAS_CACHE) return;
+  const oldestKey = svgCanvasCache.keys().next().value;
   if (oldestKey) {
-    const oldTex = svgTextureCache.get(oldestKey);
-    oldTex?.dispose();
-    svgTextureCache.delete(oldestKey);
+    svgCanvasCache.delete(oldestKey);
   }
 };
 
@@ -215,6 +213,7 @@ export const MascotPlane3D: React.FC<MascotPlane3DProps> = ({
   noInkLayer,
   children,
 }) => {
+  const { isRendering } = useRemotionEnvironment();
   const { advance, gl } = useThree();
   const isMascot = normalProfile === "mascot";
   const vbH = viewBoxHeight ?? (isMascot ? 640 : 780);
@@ -239,47 +238,85 @@ export const MascotPlane3D: React.FC<MascotPlane3DProps> = ({
   }, [children, qTorso, qLight, planeYaw, texW, texH]);
 
   const cacheKey = `${texW}x${texH}|${svgMarkup}`;
-  const [loaded, setLoaded] = useState<{ key: string; tex: THREE.CanvasTexture } | null>(null);
-  const cachedHit = svgTextureCache.get(cacheKey) ?? null;
-  const texture = cachedHit ?? (loaded?.key === cacheKey ? loaded.tex : null);
+
+  // Persistent canvas + WebGL texture so the mesh NEVER unmounts or flickers between frames
+  const { canvas, texture } = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = texW;
+    c.height = texH;
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return { canvas: c, texture: tex };
+  }, [texW, texH]);
+
+  useEffect(() => {
+    return () => {
+      texture.dispose();
+    };
+  }, [texture]);
+
+  const [ready, setReady] = useState(false);
+  const [renderTick, setRenderTick] = useState(0);
+  const drawnKeyRef = useRef<string | null>(null);
   const pendingHandleRef = useRef<{ key: string; handle: number } | null>(null);
 
   useEffect(() => {
-    if (svgTextureCache.has(cacheKey)) {
+    setReady(false);
+    drawnKeyRef.current = null;
+  }, [canvas]);
+
+  useEffect(() => {
+    const paintCanvas = (src: CanvasImageSource) => {
+      const ctx = canvas.getContext("2d")!;
+      ctx.clearRect(0, 0, texW, texH);
+      ctx.drawImage(src, 0, 0, texW, texH);
+      texture.needsUpdate = true;
+      gl.shadowMap.needsUpdate = true;
+    };
+
+    const hit = svgCanvasCache.get(cacheKey);
+    if (hit) {
+      paintCanvas(hit);
+      drawnKeyRef.current = cacheKey;
+      setReady(true);
+      setRenderTick((t) => t + 1);
       return;
     }
 
     let cancelled = false;
-    const handle = delayRender("MascotPlane3D SVG rasterize");
-    pendingHandleRef.current = { key: cacheKey, handle };
+    const handle = isRendering ? delayRender("MascotPlane3D SVG rasterize") : null;
+    if (handle !== null) {
+      pendingHandleRef.current = { key: cacheKey, handle };
+    }
     const img = new Image();
     const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`;
 
     img.onload = () => {
       if (cancelled) {
-        if (pendingHandleRef.current?.handle === handle) {
+        if (handle !== null && pendingHandleRef.current?.handle === handle) {
           pendingHandleRef.current = null;
           continueRender(handle);
         }
         return;
       }
       try {
-        const canvas = document.createElement("canvas");
-        canvas.width = texW;
-        canvas.height = texH;
-        const ctx = canvas.getContext("2d")!;
-        ctx.clearRect(0, 0, texW, texH);
-        ctx.drawImage(img, 0, 0, texW, texH);
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 4;
-        tex.needsUpdate = true;
-        svgTextureCache.set(cacheKey, tex);
+        const cachedCanvas = document.createElement("canvas");
+        cachedCanvas.width = texW;
+        cachedCanvas.height = texH;
+        const cctx = cachedCanvas.getContext("2d")!;
+        cctx.clearRect(0, 0, texW, texH);
+        cctx.drawImage(img, 0, 0, texW, texH);
+        svgCanvasCache.set(cacheKey, cachedCanvas);
         evictOldestIfNeeded();
-        setLoaded({ key: cacheKey, tex });
+
+        paintCanvas(cachedCanvas);
+        drawnKeyRef.current = cacheKey;
+        setReady(true);
+        setRenderTick((t) => t + 1);
       } catch (err) {
         console.error("MascotPlane3D rasterize error:", err);
-        if (pendingHandleRef.current?.handle === handle) {
+        if (handle !== null && pendingHandleRef.current?.handle === handle) {
           pendingHandleRef.current = null;
           continueRender(handle);
         }
@@ -287,7 +324,7 @@ export const MascotPlane3D: React.FC<MascotPlane3DProps> = ({
     };
     img.onerror = (err) => {
       console.error("MascotPlane3D SVG image decode failed:", err);
-      if (pendingHandleRef.current?.handle === handle) {
+      if (handle !== null && pendingHandleRef.current?.handle === handle) {
         pendingHandleRef.current = null;
         continueRender(handle);
       }
@@ -296,12 +333,12 @@ export const MascotPlane3D: React.FC<MascotPlane3DProps> = ({
 
     return () => {
       cancelled = true;
-      if (pendingHandleRef.current?.handle === handle) {
+      if (handle !== null && pendingHandleRef.current?.handle === handle) {
         pendingHandleRef.current = null;
         continueRender(handle);
       }
     };
-  }, [cacheKey, svgMarkup, texW, texH]);
+  }, [cacheKey, svgMarkup, texW, texH, canvas, texture, isRendering, gl]);
 
   const normalMap = useMemo(() => {
     if (normalProfile === "flat") return null;
@@ -314,7 +351,6 @@ export const MascotPlane3D: React.FC<MascotPlane3DProps> = ({
   );
 
   const depthMaterial = useMemo(() => {
-    if (!texture) return null;
     return new THREE.MeshDepthMaterial({
       depthPacking: THREE.RGBADepthPacking,
       map: texture,
@@ -325,7 +361,7 @@ export const MascotPlane3D: React.FC<MascotPlane3DProps> = ({
 
   useEffect(() => {
     return () => {
-      depthMaterial?.dispose();
+      depthMaterial.dispose();
     };
   }, [depthMaterial]);
 
@@ -333,26 +369,23 @@ export const MascotPlane3D: React.FC<MascotPlane3DProps> = ({
   const shadowRef = useRef<THREE.Mesh>(null);
 
   useLayoutEffect(() => {
-    if (!texture) return;
-    if (meshRef.current) {
-      meshRef.current.customDepthMaterial = depthMaterial ?? undefined;
-      const mat = meshRef.current.material as THREE.MeshStandardMaterial | undefined;
-      if (mat) mat.needsUpdate = true;
-    }
+    if (!ready || drawnKeyRef.current !== cacheKey) return;
     gl.shadowMap.needsUpdate = true;
-    advance(performance.now());
-    if (pendingHandleRef.current && pendingHandleRef.current.key === cacheKey) {
-      const h = pendingHandleRef.current.handle;
-      pendingHandleRef.current = null;
-      continueRender(h);
+    if (isRendering) {
+      advance(performance.now());
+      if (pendingHandleRef.current && pendingHandleRef.current.key === cacheKey) {
+        const h = pendingHandleRef.current.handle;
+        pendingHandleRef.current = null;
+        continueRender(h);
+      }
     }
-  }, [texture, cacheKey, depthMaterial, advance, gl]);
+  }, [ready, renderTick, cacheKey, isRendering, advance, gl]);
 
   useEffect(() => {
     if (noInkLayer === undefined) return;
     meshRef.current?.layers.set(noInkLayer);
     shadowRef.current?.layers.set(noInkLayer);
-  }, [noInkLayer, texture]);
+  }, [noInkLayer, ready]);
 
   const worldH = heightMeters * (vbH / bodySpan);
   const worldW = worldH * (viewBoxWidth / vbH);
@@ -377,28 +410,27 @@ export const MascotPlane3D: React.FC<MascotPlane3DProps> = ({
           />
         </mesh>
       )}
-      {texture && (
-        <mesh
-          ref={meshRef}
-          position={[0, centerY, 0]}
-          rotation={[0, planeYaw, 0]}
-          castShadow={castShadow}
-          receiveShadow={receiveShadow}
-          customDepthMaterial={depthMaterial ?? undefined}
-        >
-          <planeGeometry args={[worldW, worldH]} />
-          <meshStandardMaterial
-            map={texture}
-            normalMap={normalMap}
-            normalScale={normalScale}
-            roughness={roughness}
-            metalness={0}
-            alphaTest={0.45}
-            transparent={false}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
-      )}
+      <mesh
+        ref={meshRef}
+        visible={ready}
+        position={[0, centerY, 0]}
+        rotation={[0, planeYaw, 0]}
+        castShadow={castShadow}
+        receiveShadow={receiveShadow}
+        customDepthMaterial={depthMaterial}
+      >
+        <planeGeometry args={[worldW, worldH]} />
+        <meshStandardMaterial
+          map={texture}
+          normalMap={normalMap}
+          normalScale={normalScale}
+          roughness={roughness}
+          metalness={0}
+          alphaTest={0.45}
+          transparent={false}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
     </group>
   );
 };
