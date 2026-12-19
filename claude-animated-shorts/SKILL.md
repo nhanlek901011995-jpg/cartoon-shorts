@@ -42,17 +42,8 @@ The hook is a trailer, not an establishing scene: it must make a scrolling viewe
 ## Pipeline
 1. **Topic and facts.** Pick one surprising true story with a physical cause and effect (it should be visual), plus a simple everyday analogy that explains it.
    - Write the facts with their source at the top of `SCRIPT.md`.
-2. **Script** (strictly ≤ 60 s after tightening: target 48–58 s, **165–180 spoken words**, **hard cap 185 spoken words**, 10–12 punchy lines; empirical Gemini TTS tightened rate 3.15–3.75 w/s, median 3.45 w/s). Choose the beat formula that fits the topic:
-   - **Formula A — Event / Physics / Collective Story** (e.g., *Broughton Bridge*, *KFC Christmas*, *WarGames*, *USSR 1991*):
-     - **Hook:** the absurd fact in one line ("Seventy-four soldiers knocked down an iron bridge just by walking across it.").
-     - **Setting:** year, place, pride.
-     - **Action:** escalation over 2–3 tight beats, each a little bigger (zero filler).
-     - **Snap:** the moment it breaks.
-     - **Deadpan double line:** "Luckily ... / Unluckily ...".
-     - **Explanation:** one physics/cultural idea through a concise 1-sentence everyday analogy (the kid on a swing).
-     - **Consequence:** the rule it created.
-     - **Callback twist:** the ending.
-   - **Formula B — Underdog / Weird Genius** (best for *character-driven sports, inventors, tactics* — "weird move → laughed at → smartest person in the room"):
+2. **Script** (strictly ≤ 60 s after tightening: target 48–58 s, **165–180 spoken words**, **hard cap 185 spoken words**, 10–12 punchy lines; empirical Gemini TTS tightened rate 3.15–3.75 w/s, median 3.45 w/s). **ALWAYS use Formula B (do NOT use Formula A — retired/legacy):**
+   - **Formula B — Underdog / Weird Genius (MANDATORY for all new shorts)** ("weird move → laughed at → smartest person in the room"):
      - **Hook:** the weird behavior + high stakes in one line ("Everyone laughed when a 100-kilo boxer skipped weights to sit motionless at the bottom of a pool.").
      - **Weird Move & Contrast:** show the eccentric method side-by-side against conventional brute force.
      - **Mockery / Doubt:** the crowd, experts, or rival laugh and predict an easy defeat.
@@ -81,10 +72,12 @@ The hook is a trailer, not an establishing scene: it must make a scrolling viewe
    - `build.ts`: town, houses and Kenney CC0 kit props, recoloured, with sight-line culling of anything blocking a camera.
    - `paint.ts`: HD Canvas2D painted textures with seams painted in as dark tints.
    - `world.ts`: sky shader, fog = horizon colour, river, per-frame posing, sun frozen per shot and camera-relative.
-6. **Characters.**
-   - `toon.ts`: the Canvas2D `Pen` drawing API, 600x1000 design canvas, soles at y = 975, bean heads, stick limbs, plum variable-width outline, face library.
-   - `cast.ts`: camera-facing billboards, crowds, effect cards, blinks, walk cycles. All billboards go on the `NOINK` layer.
-   - `cardshade.ts`: cards lit by the scene light, no emissive.
+6. **Characters (Canonical `BeanCharacter2D` 360° Standard for New Projects).**
+   - **Default for ALL new human characters:** reuse **`<BeanCharacter2D />`** from `remotion-app/src/videos/_shared/mascots/BeanCharacter2D.tsx` (`400×780` tall/slim wide-neck pear-bean body, organic `blobPts` head, lanky tapered stick limbs, warm espresso brown ink `BEAN_INK = "#312119"` — NOT 100% black, one-hemisphere calligraphic thick-thin outline `3.0→15.5 px` head / `3.4→13.5 px` torso). Only add/customize `hair`, `hat`, `glasses`, `facialHair`, `mouthProp`, `outfit`, `belt`, and `holster`/props via `preset` or `appearance`.
+   - **Animal 360° references:** `Raccoon2D.tsx` and `Owl2D.tsx` in `_shared/mascots/` (sharing `types.ts` and `helpers.ts`: `getMascotMotion`, `evaluateThreeBeatTurn`, `getHeadLeadsTorsoTurn`).
+   - **2D-in-3D staging (`_shared/mascots/stage3d.ts`):** (1) Y-axis-only billboard (`computeActorBillboardYaw`) + synced `torsoTurn` (`computeActorRelativeTurn`), never X-pitch; (2) clamp camera pitch inside `-18°` to `+25°` (`clampCameraLookFor2D`); (3) keep `≥ 0.25–0.35 m` depth clearance (`checkActorClearance`), anchor foot pivot at `y = 0`, use 3D plane (`alphaTest: 0.5`, `depthTest: true`) behind 3D props or vector SVG overlay via `project2DActorIn3D()` when unobstructed; (4) place planes on layer `NOINK`, add ground contact shadow at `y ≈ 0.005`, and sync `lightAngle` via `computeScreenLightAngle()`; (5) keep close-ups sharp via SVG overlay or `≥ 1024×2048` `SRGBColorSpace` textures.
+   - **Legacy only:** `remotion-app/src/videos/_shared/toon-character/` (`ToonCharacter3D`) is frozen for existing projects only — do NOT use it in new projects.
+   - *(Legacy bridge Canvas2D reference)*: `toon.ts` (600x1000 design canvas), `cast.ts` (billboards on `NOINK`), `cardshade.ts`.
 7. **Post** (`Bridge.tsx` + `ink.ts` + `lensblur.ts` + `grade.ts`).
    - Composer order: ink → lens pre → lens main → bloom → NEUTRAL tone map → grade (MSAA 4).
    - Every pixel parameter scales with output height / 1920.

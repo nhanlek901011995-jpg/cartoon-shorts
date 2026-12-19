@@ -55,17 +55,25 @@ Before answering any message, modifying files, or running commands in this works
   - All attribution belongs strictly in `cc_batbuoc.txt` for the video upload description.
 - **Exemptions**: Assets that are 100% free from attribution requirements (e.g., CC0 Public Domain, YouTube Audio Library "No attribution required", Pixabay Content License) do not require entry in `cc_batbuoc.txt`.
 
-### 5. Strict ≤ 60-Second Duration & Word Budget
+### 5. Strict ≤ 60-Second Duration, Word Budget & Mandatory Script Formula
+- **Mandatory Script Formula (Formula B ONLY):** All **new** shorts MUST be written using **Formula B — Underdog / Weird Genius** (`Hook → Weird Move & Contrast → Mockery / Doubt → "Luckily ... / Unluckily ..." → The Turn & Analogy → Payoff / Callback`). **Do NOT use Formula A** (retired/legacy).
 - **Hard Ceiling**: Every Cartoon 3D Short MUST be strictly **≤ 60.0 s** (target **48–58 s**) after Gemini TTS + `tighten_voice.py`.
 - **Spoken Word Budget**: Write **165–180 spoken words** (**hard cap 185 spoken words**), counting spelled-out numbers as spoken words and excluding the 13 valid `<vocal>` bursts.
 - **Automated Gates**:
   1. Run `python scripts/tighten_voice.py --check-script` **before** generating TTS (exits non-zero if spoken words > 185).
   2. `tighten_voice.py` enforces `MAX_DURATION = 60.0` (`MAX_GAP_PUNCT = 0.25`, `TEMPO = 1.05`) and fails if tightened voice exceeds `60.0 s` — trim `ScriptTTS.txt` and regenerate TTS rather than pushing `atempo`.
 
-### 6. Canonical 3D Character Standard (`ToonCharacter3D`)
-- **Single Source of Truth**: All new 3D animated shorts MUST import and reuse `<ToonCharacter3D />` from `remotion-app/src/videos/_shared/toon-character` (`core.ts`, `expressions.ts`, `outfits.ts`, `hairAndHats.tsx`, `ToonCharacter3D.tsx`) instead of building new head/torso primitives from scratch.
-- **Locked Visual Identity (v6 Standard)**:
-  - Hand-warped organic 3D head (`evalHeadPoint`) + plump capsule torso + slight A-stance legs.
-  - Bright 2-tone flat cel-shading (`#FFFFFF` head with light shadow, vibrant outfit colors) and calligraphic variable-thickness Inverted Hull outlines (`#251d20`).
-  - Independent 360° head/torso rotation (`bodyYaw`, `torsoYaw`, `headYaw`, `headPitch`, `headRoll`) with surface-fitted hair, hats, and 3D glasses (zero clipping/floating at 3/4 and 90°).
-- **Extending for New Shorts**: To add a new hairstyle/hat, outfit, or expression for a future episode, add a preset in `hairAndHats.tsx`, `outfits.ts`, or `expressions.ts` rather than duplicating the base character mesh.
+### 6. Canonical 2D 360° Character Standard (`BeanCharacter2D` in `_shared/mascots`)
+- **Single Source of Truth (New Human Characters):** All **new** animated shorts MUST reuse **`<BeanCharacter2D />`** from `remotion-app/src/videos/_shared/mascots/BeanCharacter2D.tsx` (instead of building a new body base or using legacy `ToonCharacter3D`). For every new character, keep the locked base body and **only customize hair, hat, glasses, facial hair, mouth prop, outfit, belt, and props** via `preset` or `appearance` (add new presets to `BEAN_PRESETS` / style options when needed).
+- **Locked Visual Identity (`BeanCharacter2D` Base Body):**
+  - `viewBox="0 0 400 780"` tall, slim, lanky proportions: organic hand-warped bean head (`blobPts`, `a=105, b=96, nTop=1.82, nBot=2.28`), wide-shouldered pear-bean torso tucked directly under the chin (`a=62, b=122, nTop=2.9, nBot=2.55, egg=0.03`, no narrow neck pinch), and long tapered stick arms/legs (`shoulderY=294`, `hipY=478`, `footBaseY=736`).
+  - Warm espresso brown ink (`BEAN_INK = "#312119"`, **NOT** 100% pure black) with **one-hemisphere calligraphic thick-thin outline** (`inkRingPath`: `3.0 → 15.5 px` head, `3.4 → 13.5 px` torso — thin on lit side, bold thick on shaded jaw/cheek).
+  - Full 360° cylindrical yaw (`torsoTurn` in `[-π, π]`), independent head follow/offset (`headFollowRatio`, `headTurnOffset`, `headTurn`), 3 head zones (`front` / `profile` / `back`), cylinder-projected clothes/vest/belt/holster (`clothesOnCylinder`, `projectCylinder`), directional key-light (`lightAngle`), `mouthOpen` lip-sync from `words.json`, `blink`, `eyeLookX`/`eyeLookY`, `headTilt`, `armLeft`/`armRight`, and `walkPhase`/`walkAmount` (driven via `getMascotMotion`, `evaluateThreeBeatTurn`, `getHeadLeadsTorsoTurn`).
+- **Animal 360° References:** `Raccoon2D.tsx` and `Owl2D.tsx` in `_shared/mascots/` remain as reference templates for animal 2D 360° rigs.
+- **2D-in-3D Camera & Staging Rules (`_shared/mascots/stage3d.ts`):**
+  1. **Y-Axis Billboard + Synced `torsoTurn`:** Orient 2D planes on the **Y axis only** (`computeActorBillboardYaw`) — never X-pitch — and feed `computeActorRelativeTurn(actorFacingYaw, actorPos, camPos)` into `torsoTurn` so orbiting cameras drive `front → 3/4 → profile → back` instead of thinning a flat card.
+  2. **Camera Pitch Clamp:** Keep camera pitch inside **`-18°` to `+25°`** (`clampCameraLookFor2D`) whenever 2D actors are in frame; avoid steep `60–90°` top-down views that expose flat planes.
+  3. **Z-Clearance, Foot Pivot & Occlusion:** Keep `≥ 0.25–0.35 m` camera-depth separation between overlapping 2D actors (`checkActorClearance`), anchor foot-sole pivot on the floor (`y = 0`), and choose 3D plane (`alphaTest: 0.5`, `depthTest: true`) when occluded behind 3D props/tables or DOM SVG overlay via `project2DActorIn3D()` when unobstructed.
+  4. **No-Sticker Integration:** Place 3D character planes on layer `NOINK`, render a ground contact shadow at `y ≈ 0.005`, and drive `lightAngle` via `computeScreenLightAngle(sunDirWorld, camPos, camLook)` so thin/thick calligraphic edges match scene lighting.
+  5. **2K Close-Up Sharpness:** Prefer vector SVG overlay (resolution-independent) or rasterize 3D billboard planes at `≥ 1024×2048` (`SRGBColorSpace`) for sharp 2K (`1440×2560`) close-ups.
+- **Legacy 3D Characters (`ToonCharacter3D` — Frozen / Do Not Use for New Projects):** Keep `remotion-app/src/videos/_shared/toon-character/` untouched **only** so existing projects (`hardy-boyz`, `andre-the-giant`, `dog-insomnia`, `dog-signs`, `water-jug-physics`, etc.) continue to build and render. **NEVER** use `<ToonCharacter3D />` in new shorts.

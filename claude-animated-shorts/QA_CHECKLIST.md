@@ -25,6 +25,7 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
 
 ### Pillar 1 — Script, Voice & Hook (Kịch bản, Giọng đọc & 6s Đầu)
 
+- [ ] **Cấu trúc kịch bản bắt buộc (Formula B ONLY):** Kịch bản mới **BẮT BUỘC** dùng **Formula B — Underdog / Weird Genius** (`Hook → Weird Move & Contrast → Mockery / Doubt → "Luckily / Unluckily" → The Turn & Analogy → Payoff / Callback`); **không dùng Formula A** (đã ngừng áp dụng).
 - [ ] **Giới hạn thời lượng (Hard Duration Cap):** Tổng độ dài voice/video sau [`tighten_voice.py`](file:///c:/Projects/GEM/cartoon-shorts/claude-animated-shorts/templates/scripts/tighten_voice.py) đạt mục tiêu **48–58 s** và **bắt buộc ≤ 60.0 s** (trừ khi user duyệt ngoại lệ có chủ đích).
 - [ ] **Độ dài kịch bản (`ScriptTTS.txt`):** **165–180 spoken words** (**hard cap 185 spoken words**, đếm cả số đã viết thành chữ, không tính vocal bursts), đã chạy `python tighten_voice.py --check-script` trước khi tạo TTS.
 - [ ] **Chuẩn TTS Gemini (No Invented Tags):** Không chèn tag tự chế (`<curious>`, `<excited>`, `<deadpan>`, `<pause>`, `[...]`); số/năm đều viết bằng chữ tiếng Anh; chỉ dùng tối đa 2–4 trong 13 vocal bursts hợp lệ (`<gasp>`, `<chuckle>`, `<sigh>`, ...).
@@ -82,11 +83,18 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
   - Mắt mí cắt ngang (`deadpan`) cho cảnh thờ ơ, châm biếm, mặt lạnh.
 - [ ] **Khẩu hình khớp giọng nói (`voice/words.json`) & Chi tiết mặt:** Khi nhân vật trực tiếp nói/hét trên khung hình, đóng/mở miệng bám đúng mốc `[w.s, w.e]` trong `voice/words.json` (không dùng nhịp `Math.sin(t)` cố định). Lông mày mảnh đều (`2.6u`), miệng `teeth` ô vuông bo tròn (`rrect`), lưỡi hồng trong `o`/`O`, má hồng nhẹ khi cười, `sweatDrop` gradient; đồng bộ `faceFront` và `faceSide`.
 
-#### 3.3 Chuyển động sống, Xoay 3D & Đổ bóng Card (`card12`/`card13`)
-- [ ] **Xoay đầu & xoay thân 3D mượt (`headYaw` & `yaw`):** Dùng `turnAt()` khi nhân vật quay đầu hoặc quay người — ngũ quan, mũ, kính, nút/sọc áo trượt và nén theo khối cầu/trụ mượt mà, không lật mặt đột ngột trong 1 frame.
-- [ ] **Chuyển động sống tự nhiên (Living Motion):** Có `neckTiltAt`, `neckYawAt`, liếc mắt `eyeLookAt` (`3.8u`), chớp mắt `blinkAt` (`4 frames`, `0.5–2.3 s`), và nhịp nhún bước `idleBob` (`3–7%`).
-- [ ] **Chuyển biểu cảm có chớp mắt ẩn (`ExprBlend` 4–6 frames):** Lông mày dịch chuyển trước, miệng theo sau, khoảnh khắc đổi hình dạng mắt được giấu trong 1 nhịp chớp mắt kèm nảy đầu nhẹ.
-- [ ] **Shading nhân vật trên nền 3D (`card13`):** Toàn bộ billboard ở layer `NOINK`; đầu đổ bóng khối cầu mềm (`sphereDark` + lavender core tint + `headSpec` + `headRim`, giữ mặt trắng sạch `#f8f9fc`), thân áo khối trụ 3D (`nBody` + `bodyDark` + `bodyRim` + `daySheen`), nhận bóng đổ tím dịu từ vật khác (`castK`), có bóng chân `fxBlob`.
+#### 3.3 Chuyển động sống, Xoay 2D 360° & Chuẩn `BeanCharacter2D` (Canonical 2D 360° Rig)
+- [ ] **Dự án mới tái sử dụng `BeanCharacter2D` (`_shared/mascots/BeanCharacter2D.tsx`):** Không import `<ToonCharacter3D />` cho dự án mới (`toon-character/` chỉ giữ legacy cho dự án cũ); nhân vật người mới chỉ thay/thêm tóc, mũ, kính, râu, phụ kiện miệng, trang phục, thắt lưng/đạo cụ trên khung chuẩn `400×780`.
+- [ ] **Tỉ lệ, mực nâu & nét 1 bên dày – 1 bên mảnh:** Đầu bean méo hữu cơ (`blobPts`), thân cao mảnh vai/cổ rộng sát dưới cằm, tay chân que dài mảnh; mực nâu espresso (`#312119`, không đen 100%); viền 1 bán cầu dày đậm – đối diện mảnh (`3.0→15.5 px` mặt, `3.4→13.5 px` thân).
+- [ ] **Xoay thân & xoay đầu 360° mượt (`torsoTurn`, `headFollowRatio`, `headTurnOffset`):** Kiểm tra đủ 3 zone (`front` / `profile` / `back`) không bị giật/lật mặt đột ngột, không đứt nét viền, phụ kiện (mũ, râu, áo gile, thắt lưng, bao súng) chiếu trên khối trụ (`clothesOnCylinder`) tự nhiên.
+- [ ] **Chuyển động sống tự nhiên (Living Motion):** Có `headTilt`, liếc mắt (`eyeLookX`/`eyeLookY`), chớp mắt `blink` (`4 frames`, `1.5–2.5 s`), lip-sync `mouthOpen` bám đúng `words.json`, và dùng `getMascotMotion` / `evaluateThreeBeatTurn` / `getHeadLeadsTorsoTurn` khi xoay.
+- [ ] **Ánh sáng & Tiếp đất:** Hướng sáng `lightAngle` khớp nguồn sáng cảnh; nếu đặt trên nền 3D Three.js thì đặt ở layer `NOINK` và có bóng chân tiếp đất (`fxBlob`).
+- [ ] **5 Quy tắc Camera 2D-trong-3D (`_shared/mascots/stage3d.ts`):**
+  1. Billboard **chỉ xoay trục Y** (`computeActorBillboardYaw`, cấm xoay pitch trục X) và đồng bộ `torsoTurn` (`computeActorRelativeTurn`).
+  2. Giới hạn góc pitch camera trong khoảng **`-18°` đến `+25°`** (`clampCameraLookFor2D`), tránh góc top-down `60–90°`.
+  3. Khoảng cách chiều sâu `≥ 0.25–0.35 m` giữa các nhân vật 2D (`checkActorClearance`), pivot neo tại đúng lòng bàn chân `y = 0`; dùng plane 3D (`alphaTest: 0.5`, `depthTest: true`) khi bị đồ 3D che hoặc SVG overlay (`project2DActorIn3D`) khi không bị che.
+  4. Chống "dán sticker": layer `NOINK`, bóng tiếp đất ở `y ≈ 0.005`, đồng bộ `lightAngle` qua `computeScreenLightAngle()`.
+  5. Giữ nét ở cận cảnh 2K: ưu tiên SVG overlay hoặc texture plane `≥ 1024×2048` (`SRGBColorSpace`).
 
 #### 3.4 Blocking, Chống xuyên & Vật lý 4-Frame (Collision & Action Physics)
 - [ ] **Không nhân vật đi xuyên nhân vật (Entrance/Exit Clearance):** Nhân vật cũ đi ra hết khỏi tầm đứng trước khi nhân vật mới tiến vào.
