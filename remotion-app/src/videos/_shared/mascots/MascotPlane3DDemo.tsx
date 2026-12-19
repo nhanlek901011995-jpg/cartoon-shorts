@@ -35,7 +35,7 @@ export const mascotLightDemoSchema = z.object({
     x: z.number().min(-3.5).max(3.5).step(0.1),
   }),
   room: z.object({
-    ambient: z.number().min(0).max(1.2).step(0.02),
+    ambient: z.number().min(0).max(1.2).step(0.05),
     normalStrength: z.number().min(0).max(1.5).step(0.05),
   }),
 });
