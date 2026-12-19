@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MascotPlane3D — Light & Camera Playground</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body,
+      #root {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0f1115;
+        color: #f4f5f7;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+      }
+
+      /* Blue horizontal slider matching Remotion-style Props UI */
+      .pg-range {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        outline: none;
+        cursor: pointer;
+        background: linear-gradient(
+          to right,
+          #2b82f6 0%,
+          #2b82f6 var(--pct, 50%),
+          #2e3340 var(--pct, 50%),
+          #2e3340 100%
+        );
+      }
+      .pg-range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 2px solid #2b82f6;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+        cursor: grab;
+        transition: transform 0.1s ease;
+      }
+      .pg-range::-webkit-slider-thumb:hover {
+        transform: scale(1.12);
+      }
+      .pg-range::-webkit-slider-thumb:active {
+        cursor: grabbing;
+        transform: scale(1.18);
+      }
+      .pg-range::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 2px solid #2b82f6;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+        cursor: grab;
+      }
+
+      /* Blue pill toggle switch */
+      .pg-switch {
+        position: relative;
+        width: 42px;
+        height: 22px;
+        border-radius: 999px;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        background: #353b48;
+        transition: background 0.16s ease;
+        flex-shrink: 0;
+      }
+      .pg-switch[data-checked="true"] {
+        background: #2b82f6;
+      }
+      .pg-switch-knob {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        transition: transform 0.16s ease;
+      }
+      .pg-switch[data-checked="true"] .pg-switch-knob {
+        transform: translateX(20px);
+      }
+
+      /* Subtle scrollbar for right sidebar */
+      .pg-sidebar::-webkit-scrollbar {
+        width: 7px;
+      }
+      .pg-sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .pg-sidebar::-webkit-scrollbar-thumb {
+        background: #2c313d;
+        border-radius: 999px;
+      }
+      .pg-sidebar::-webkit-scrollbar-thumb:hover {
+        background: #3b4252;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/bundle.js"></script>
+  </body>
+</html>
