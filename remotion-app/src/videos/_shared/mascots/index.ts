@@ -70,3 +70,11 @@ export type {
   Projected2DActor,
   ActorClearanceWarning,
 } from "./stage3d";
+export {
+  MascotPlane3D,
+  createCharacterNormalMap,
+} from "./MascotPlane3D";
+export type {
+  MascotPlane3DProps,
+  CharacterNormalProfile,
+} from "./MascotPlane3D";
