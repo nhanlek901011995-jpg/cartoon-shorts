@@ -35,12 +35,12 @@ Keep the **exact same visual identity** locked in `CLAUDE.md` Sections 6 & 7:
 - **2D-in-3D Rules (`_shared/mascots/stage3d.ts`):**
   1. Y-axis-only billboard (`computeActorBillboardYaw`) + synced `torsoTurn` (`computeActorRelativeTurn`), never X-pitch.
   2. Camera pitch clamped inside **`-18°` to `+25°`** (`clampCameraLookFor2D`).
-  3. Minimum `≥ 0.25–0.35 m` camera-depth clearance (`checkActorClearance`), foot pivot anchored at `y = 0`, 3D plane (`alphaTest: 0.5`, `depthTest: true`) when behind 3D props or SVG overlay (`project2DActorIn3D`) when unobstructed.
-  4. Layer `NOINK`, ground contact shadow at `y ≈ 0.005`, synced `lightAngle` (`computeScreenLightAngle`).
-  5. Sharp vector SVG overlay or `≥ 1024×2048` `SRGBColorSpace` plane textures.
-- **Scaled Mascot Duo & Signature Frequency (for 5–8 min pacing):**
-  - **`Raccoon2D` (earless, `#312119`):** `2–3` brief False Proof / mockery cameos (`1.5–2.5 s`, `armLeft="mug"`, `smug`/`deadpan`) at major misconceptions — **Priority 1 (In-World 3D)** via `<CharacterPlane3D normalProfile="mascot" />` in the foreground/midground facing the camera (2D corner SVG overlay only as fallback on tight shots) + **`1` small hidden distant 3D background Easter egg** per episode.
-  - **`Owl2D` (earless, `#312119`):** `2–3` explainer beats (`2.0–4.0 s`, `armRight="point"`) using the **3-mode priority hierarchy (C → A → B)**: **Priority 1 (Mode C)** stands in-world via `<CharacterPlane3D normalProfile="mascot" />` beside the real 3D object, pointing & lip-syncing (`mouthOpen` from `words.json`) (or brief smug nod if visuals speak for themselves); **Fallback A** = full-screen 3D cutaway/X-ray + corner `Owl2D` + `#FFF9DF`/`#312119` callouts; **Fallback B** = cream sketchpad board (`#FFF9DF` / `#F6E9A8`, `#312119` border) only for abstract mechanisms or intentional *3D → 2D paper → 3D* chapter resets.
+  3. Minimum `≥ 0.25–0.35 m` camera-depth clearance (`checkActorClearance`), foot pivot anchored at `y = 0`, **100% of characters inside `<ThreeCanvas>` via `<CharacterPlane3D />`** (`alphaTest: 0.45`, `depthTest: true`, **zero 2D character or board overlays**).
+  4. `noInkLayer={3}` (`NOINK`), `contactShadow` at `y = 0.004`, cutout silhouette shadows (`customDepthMaterial`), synced `lightAngle` (`computeScreenLightAngle`).
+  5. `textureHeight >= 1024` (`SRGBColorSpace`; bump to `1536–2048` on extreme close-ups).
+- **Scaled Mascot Duo & Signature Frequency (100% In-World 3D for 5–8 min pacing):**
+  - **`Raccoon2D` (earless, `#312119`):** `2–3` brief False Proof / mockery cameos (`1.5–2.5 s`, `armLeft="mug"`, `smug`/`deadpan`) at major misconceptions — **100% in-world 3D** via `<CharacterPlane3D normalProfile="mascot" />` in the foreground/midground (or peeking behind a close-up 3D prop) facing the camera + **`1` small hidden distant 3D background Easter egg** per episode.
+  - **`Owl2D` (earless, `#312119`):** `2–3` explainer beats (`2.0–4.0 s`, `armRight="point"`, `mouthOpen` lip-synced from `words.json`) — **100% in-world 3D** via `<CharacterPlane3D normalProfile="mascot" />` standing beside the real 3D object/cutaway (or brief smug nod when visuals speak for themselves). For abstract topics or *chapter diagram resets*, build a real **in-world 3D cream board / easel / poster / notebook prop** (`#FFF9DF` / `#F6E9A8`, `#312119` border) and have `Owl2D` stand beside it pointing & lip-syncing.
   - **False Proof → Climax Snap Flip:** Use **`1–2` times** at the sharpest ironic turns so the smug teal/gold *ding* ↔ red-orange/dark *impact/thud* contrast stays punchy and never feels repetitive.
 
 ---
