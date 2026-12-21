@@ -84,7 +84,11 @@ Before answering any message, modifying files, or running commands in this works
 1. **Unified Visual DNA:** Every 2D character (`BeanCharacter2D`, `Raccoon2D`, `Owl2D`) uses warm espresso brown ink (`#312119`, never 100% pure black) + one-hemisphere calligraphic thick-thin head outlines (`3.0→15.5 px` / `3.2→16.5 px`) inside vibrant sun-lit 3D worlds.
 2. **Mascot Duo Cameos & Background Easter Egg:**
    - **False Proof / 2nd Mockery beat (`~0:20–0:36`):** `Raccoon2D` (`armLeft="mug"`, `smug`/`deadpan`) pops in for `1.5–2.0 s` mocking the hero when they look wrong.
-   - **Late Mechanism Reveal (`~0:47–0:58`):** `Owl2D` (`armRight="point"`, `smug`/`curious`) pops in for `1.5–2.5 s` on a **cream sketchpad board** (`#FFF9DF` / `#F6E9A8`, `#312119` border) explaining the mechanism in plain language with 2–3 simple 2D ink sketches.
+   - **Late Mechanism Reveal (`~0:47–0:58`, 3 flexible modes — Priority C → A → B):**
+     - **Priority 1 — Mode C (Default: In-World 3D Host):** Place `Owl2D` directly inside the 3D scene via `<CharacterPlane3D normalProfile="mascot" />` standing beside the real 3D object, pointing (`armRight="point"`, `smug`/`curious`) and **lip-syncing (`mouthOpen` synced to `voice/words.json`)** while explaining — or, if the climax visuals already explain everything cleanly, just a brief `1.2–1.5 s` smug nod peek without interrupting the scene with a board.
+     - **Fallback A (3D Cutaway / X-Ray + Corner Owl):** When the camera needs full-screen 3D cutaway, X-ray, or slow-mo physics, pop `Owl2D` (`armRight="point"`, lip-synced) in the corner pointing at the live 3D mechanism with small cream/brown (`#FFF9DF` / `#312119`) labels/arrows.
+     - **Fallback B (Cream Sketchpad Board):** Only when the mechanism is purely abstract/legal/mental/diagrammatic with no physical 3D object to point at, pop `Owl2D` over the cream sketchpad board (`#FFF9DF` / `#F6E9A8`, `#312119` border) with 2–3 simple 2D ink sketches.
+     - **Shared DNA across all 3 modes:** Every explainer label, arrow, or board uses `#FFF9DF` cream + `#312119` espresso ink + earless `Owl2D`.
    - **Hidden Easter Egg:** Hide `Raccoon2D` peeking out once in the 3D background (window, bleachers, behind props/bushes) in every episode to drive comments and replays.
 3. **False Proof → Climax Snap Flip (Visual + Audio):**
    - **False Proof beat:** Smug bright **teal/warm-gold beat** + crisp CC0 *ding* SFX + `smug`/`happy` face.

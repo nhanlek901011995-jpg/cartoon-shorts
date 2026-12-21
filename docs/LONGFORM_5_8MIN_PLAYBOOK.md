@@ -40,7 +40,7 @@ Keep the **exact same visual identity** locked in `CLAUDE.md` Sections 6 & 7:
   5. Sharp vector SVG overlay or `≥ 1024×2048` `SRGBColorSpace` plane textures.
 - **Scaled Mascot Duo & Signature Frequency (for 5–8 min pacing):**
   - **`Raccoon2D` (earless, `#312119`):** `2–3` brief False Proof / mockery cameos (`1.5–2.5 s`, `armLeft="mug"`, `smug`/`deadpan`) at major misconceptions + **`1` hidden 3D background Easter egg** per episode.
-  - **`Owl2D` (earless, `#312119`):** `2–3` explainer cameos (`2.0–4.0 s`, `armRight="point"`) on the **cream sketchpad board** (`#FFF9DF` / `#F6E9A8`, `#312119` border) drawing 2–3 simple 2D ink diagrams during late chapter mechanism reveals to create refreshing *3D → 2D paper → 3D* visual resets.
+  - **`Owl2D` (earless, `#312119`):** `2–3` explainer beats (`2.0–4.0 s`, `armRight="point"`) using the **3-mode priority hierarchy (C → A → B)**: **Priority 1 (Mode C)** stands in-world via `<CharacterPlane3D normalProfile="mascot" />` beside the real 3D object, pointing & lip-syncing (`mouthOpen` from `words.json`) (or brief smug nod if visuals speak for themselves); **Fallback A** = full-screen 3D cutaway/X-ray + corner `Owl2D` + `#FFF9DF`/`#312119` callouts; **Fallback B** = cream sketchpad board (`#FFF9DF` / `#F6E9A8`, `#312119` border) only for abstract mechanisms or intentional *3D → 2D paper → 3D* chapter resets.
   - **False Proof → Climax Snap Flip:** Use **`1–2` times** at the sharpest ironic turns so the smug teal/gold *ding* ↔ red-orange/dark *impact/thud* contrast stays punchy and never feels repetitive.
 
 ---
