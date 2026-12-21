@@ -92,3 +92,9 @@ Before answering any message, modifying files, or running commands in this works
 3. **False Proof → Climax Snap Flip (Visual + Audio):**
    - **False Proof beat:** Smug bright **teal/warm-gold beat** + crisp CC0 *ding* SFX + `smug`/`happy` face.
    - **Climax snap:** Camera `kick` + snap shift to **dramatic red-orange/dark tone** + punchy CC0 *impact/thud* SFX + blink-hidden snap (`4–6 frames`) to `shock`/`deadpan`.
+
+### 8. Endless 3D World & Zero Hard Cuts (Mandatory in Every New Short)
+1. **Zero Hard Cuts (`0` `cut: true`, `0` `XFADE`):** Every Short runs inside **1 `<ThreeCanvas>`** with **1 continuous camera trajectory (`True One-Take`)** from frame `0` to `TOTAL`. **NEVER** hard-cut (`cut: true`) or crossfade (`XFADE`) between scenes or angles.
+2. **Continuous Camera Transitions:** Move between beats/zones via smooth, snappy camera glides (`12–26 f` smootherstep / easeInOutCubic), whip-pan/dolly swoops, foreground wipes, or natural pass-throughs (gliding through open doorways, windows, archways, or over rooftops/roads — never clipping through solid walls or actors). Keep camera pitch inside `-18°..+25°` (`clampCameraLookFor2D`) whenever 2D actors are in frame.
+3. **Endless 3D Horizon (No Floating Dioramas / No Void Edges):** Build an expansive repeating ground plane (`≥ 220–400 m` with `RepeatWrapping`) ringed `360°` by distant hills, trees, or city silhouettes blending smoothly into horizon-matched fog (`fog = horizonColor`) and a full sky dome — the camera must **never** reveal a floating floor edge or blank void from any angle.
+4. **Connected Interior-to-Exterior Floorplan:** Place all story zones contiguously on one connected world map (`4–14 m` apart via roads, corridors, open doors, bridges, or tree lines); indoor rooms must open onto the real 3D exterior via doorways/windows so the camera can glide seamlessly from outdoors → indoors → outdoors without a single cut. Interpolate lighting/time-of-day (`todAt(f)`) continuously.

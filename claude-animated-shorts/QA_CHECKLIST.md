@@ -55,7 +55,7 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
 - [ ] **Chất liệu Ngoại thất, Sân bãi & Micro-Texture cận cảnh:**
   - Mặt sân/đất dùng texture độ phân giải cao (`512–1024 px`) kèm `bumpMap` + `roughnessMap` tạo sọc cắt, vết mòn thực tế (vết giày, bụi phấn, nứt/sỏi nhựa đường, vạch đường mòn); kết hợp `THREE.InstancedMesh` 1 draw call cho khóm cỏ/đá nhỏ (`NOINK`, `castShadow = false`, loại trừ sạch vùng logo, bàn, bục).
   - Đạo cụ cận cảnh có micro-texture: vết mưa chảy + ốc vít 3D trên biển hiệu, đường chỉ khâu + lỗ da trên ghế xe, kim loại gõ búa (`hammered metal`); vật liệu tối/bóng (mũ bảo hiểm, kính, kim loại đen) dùng `MeshPhongMaterial` mượt (không dùng `twoTone()` để tránh dải sọc xám).
-- [ ] **Độ sâu 3 lớp (Foreground / Midground / Horizon):** Đủ tiền cảnh gần ống kính (`FOREGROUND`), trung cảnh diễn xuất, và hậu cảnh có chiều sâu/đường chân trời.
+- [ ] **Độ sâu 3 lớp & Chân trời vô tận 360° (Endless Horizon):** Đủ tiền cảnh gần ống kính (`FOREGROUND`), trung cảnh diễn xuất, và hậu cảnh/chân trời mở rộng **`≥ 220–400 m`** (`RepeatWrapping`) bao quanh 360° bởi đồi/cây/nhà xa hòa sương chân trời (`fog = horizonColor`) + vòm trời đầy đủ — **0 mép sàn cụt, 0 `void` trống** ở mọi góc máy.
 - [ ] **Biển hiệu & Màn hình có khối 3D thực:** Bảng điểm/màn hình/biển hiệu có khung viền bezel 3D nhô ra, nóc/loa/chân giằng, dải LED viền HDR trên `NOINK`; chữ dùng `unlit` sắc nét và **tuyệt đối không để chữ đè vào ô số**.
 
 #### 2.3 Mô hình 3D (`.glb` Hero Props) thay thế khối hộp thô
@@ -65,7 +65,7 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
 - [ ] **Bản quyền `.glb` (`cc_batbuoc.txt`):** Chỉ dùng CC0 hoặc CC BY 3.0; mọi file CC BY bắt buộc ghi đủ tên model, tác giả, link nguồn, license vào `projects/<id>-short/cc_batbuoc.txt`.
 
 #### 2.4 Bố cục & Chống xuyên sàn (Set Separation & Floor Hygiene)
-- [ ] **Khoảng cách tách biệt các Set (X/Z Clearance):** Các bối cảnh liền kề có biên nền (`cobble`, `stone`, `plank`) giới hạn rõ ràng, không đè xuyên sang set bên cạnh, kết nối tự nhiên không để `void` trống rỗng.
+- [ ] **Bố cục liền mạch Nội thất ↔ Ngoại thất (Connected Floorplan):** Mọi khu vực câu chuyện đặt liền kề nhau trên cùng bản đồ 3D (`4–14 m`, nối bằng đường đi, hành lang, cầu, cửa/cửa sổ mở); không gian trong phòng mở thông ra ngoại cảnh thật để camera bay mượt từ ngoài vào trong và ngược lại mà **không cắt cứng** và **không để `void`**.
 - [ ] **Chống xuyên sàn & Z-Fighting (`y >= 0.02–0.03 m`):** Sàn trong nhà, thảm, bục đứng đặt cao hơn mặt đất ngoài trời tối thiểu `0.02–0.03 m`; đặt `castShadow = false` cho mặt đất/thảm phẳng; giữ `shadow.bias = -0.0015`, `shadow.normalBias = 0.045`.
 
 ---
@@ -115,9 +115,9 @@ Chạy bảng đối chiếu này theo **2 chế độ** để đánh giá video
   - `~35–45%` Medium / Two-Shot (đối thoại, tương tác 2 nhân vật + đạo cụ).
   - `~35–45%` **Medium Close-Up / Close-Up (MCU/CU)** để nhân vật/biểu cảm lấp **`45–60%` chiều cao khung hình** ở các beat Hook, Phản ứng, Punchline và Coda (tránh lạm dụng góc xa làm nhân vật bị nhỏ lọt thỏm giữa màn hình).
 - [ ] **Bám sát Hero & Khung hình 2 người (`fov 44–48°`):** Hero chính nằm vùng tâm/1-3; ở cảnh 2 người, góc máy và `z` phải giữ trọn cả hai vai + đạo cụ quan trọng trong khung dọc 9:16, không cắt nửa người.
-- [ ] **Mật độ chuyển động & Góc máy sáng tạo:** Đạt **`2.5–3.5 moves / 10s`**, **0 khoảng dừng > 3.5 s**, tối đa `<= 2` hard cuts; có bản **Line-by-Line Shot Plan** và tối thiểu **2–3 góc máy sáng tạo** (sát mặt đất `y = 0.25–0.4 m`, trên cao nhìn xuống, lồng khung frame-within-frame, POV).
+- [ ] **Mật độ chuyển động & Góc máy sáng tạo:** Đạt **`2.5–3.5 moves / 10s`**, **0 khoảng dừng > 3.5 s**, **`0` hard cuts (`cut: true` bị cấm hoàn toàn ở video Short)**; có bản **Line-by-Line Shot Plan** và tối thiểu **2–3 góc máy sáng tạo** (sát mặt đất `y = 0.25–0.4 m`, lướt qua cửa mở/khung cửa sổ, lồng khung frame-within-frame, POV).
 - [ ] **Thế giới 3D phản ứng & Rung chấn (`Reactive 3D & KICKS`):** Môi trường phản ứng với câu chuyện (`crowdFlashes`, vòng sóng radio, tia lửa/bụi/giấy bay) khớp với `KICKS` rung chấn 7-frame; không đóng băng chuỗi frame `>= 12 f`.
-- [ ] **Kiến trúc 1-Shot One-Take & Khử che khuất (`story.ts` & `Sight-line`):** Ưu tiên 1 shot liên tục (`SHOTS = [{ id: 1 }]`, `XFADE = {}`, 1 `<ThreeCanvas>`) nối các vùng bằng hành lang mở để tránh WebGL context churn; không có cột, mái hiên, lá cây hay lan can cắt ngang ngực/mặt nhân vật ở mọi keyframe (ống kính đủ cao `~2.5 m` nếu có lan can); cấm vẽ trùng nhãn 2D + 3D chồng lên nhau ở cảnh sơ đồ/X-ray.
+- [ ] **Bắt buộc True One-Take 100% (`story.ts` & `Sight-line`):** Chạy 1 shot liên tục duy nhất (`SHOTS = [{ id: 1 }]`, `XFADE = {}`, `1 <ThreeCanvas>`, **`0` `cut: true`**); mọi chuyển cảnh đi mượt qua đường đi, cửa mở, cửa sổ hoặc lướt tiền cảnh (`12–26 f` snappy glide, không bay xuyên tường đặc hay nhân vật); không có cột/mái hiên/lá cây/lan can cắt ngang ngực/mặt nhân vật ở mọi keyframe; cấm vẽ trùng nhãn 2D + 3D chồng lên nhau ở cảnh sơ đồ/X-ray.
 - [ ] **DOF & Khả năng đọc chữ (`dofAt` & Unlit Signs):** Biển chữ dùng `unlit` + `cInf <= 10`; DOF bật cho cận/trung cảnh (`10–16 px`), giữ cảnh toàn sắc nét.
 
 ---
